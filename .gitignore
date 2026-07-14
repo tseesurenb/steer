@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Training artifacts
+runs/
+checkpoints/
+*.pt
+*.pth
+wandb/
+
+# Intermediate preprocessing stages (regenerate with data/prep/ scripts)
+data/bronze/
+data/silver/

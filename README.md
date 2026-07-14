@@ -5,7 +5,8 @@ STEER integrates item lifecycle dynamics into sequential recommendation via sele
 ## Setup
 
 ```bash
-pip install torch numpy tqdm
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
 ```
 
 ## Quick Start
@@ -66,7 +67,31 @@ UserID ItemID Timestamp CumulativeCount Age
 
 Item features are precomputed in `data/gold/{dataset}/item_features.txt`.
 
-Preprocessing scripts are in `data/prep/`.
+### Reproducing the processed data
+
+The `data/gold/` files are committed, so **training runs out of the box and you do
+not need to preprocess anything to reproduce the results.** The pipeline is
+included for completeness and for applying STEER to new datasets.
+
+Preprocessing follows a three-stage pipeline (raw → silver → gold), implemented in
+`data/prep/`. Filtering rules per dataset (time windows, user/item core) are
+documented in [`data/preprocessing.md`](data/preprocessing.md).
+
+```bash
+cd data/prep
+
+# Stage 1: raw -> silver (one script per dataset)
+python to_silver_ml1m.py
+python to_silver_aws_beauty.py
+python to_silver_aws_health.py
+python to_silver_30m.py
+
+# Stage 2: silver -> gold
+python to_gold.py ml-1m        # also: aws-beauty, aws-health, 30m
+```
+
+Raw inputs must be downloaded from the original providers (MovieLens-1M, Amazon
+Reviews, 30Music); see `data/README.md` for the expected `data/bronze/` layout.
 
 ## Project Structure
 
@@ -78,15 +103,16 @@ src/
   data.py          # Data loading and temporal splitting
   trainer.py       # Training loop
   evaluator.py     # NDCG@k, HR@k, Recall@k
-  search.py        # Hyperparameter search
   utils.py         # Utilities
   models/
     steer.py       # STEER (top-1 routing to Q/K/V)
     sasrec.py      # SASRec + temporal features
     base.py        # Base model and loss mixins
 data/
-  gold/            # Processed datasets
-  prep/            # Preprocessing scripts
+  gold/            # Processed datasets (ready to train on)
+  prep/            # Preprocessing scripts (raw -> silver -> gold)
+  preprocessing.md # Preprocessing pipeline and filtering rules
+  README.md        # Data format and folder layout
 ```
 
 ## Evaluation
@@ -98,6 +124,27 @@ data/
 
 ## Citation
 
+The accompanying paper is currently under review. Until it appears, please cite
+this repository:
+
+```bibtex
+@misc{batsuuri2026steer,
+  title        = {{STEER}: Sequential Temporal Encoding with Feature Routing for Recommendation},
+  author       = {Batsuuri, Tseesuren and Xue, Shan and Yang, Jian and Beheshti, Amin and Wu, Jia},
+  year         = {2026},
+  note         = {Manuscript under review},
+  howpublished = {\url{https://github.com/tseesurenb/steer}}
+}
 ```
-[TODO]
-```
+
+<!-- TODO on acceptance: replace the @misc above with the published @article
+     (journal, volume, pages, DOI), and update CITATION.cff to match. -->
+
+## License
+
+Code is released under the [MIT License](LICENSE).
+
+The processed datasets under `data/gold/` are derived from MovieLens-1M, Amazon
+Reviews, and 30Music, each of which carries its own terms of use that the MIT
+license does not supersede. Please consult the original providers' terms before
+using the derived data.
