@@ -1,0 +1,58 @@
+cff-version: 1.2.0
+title: "STEER: Sequential Temporal Encoding with Feature Routing for Recommendation"
+message: "If you use this software, please cite it using the metadata from this file."
+type: software
+authors:
+  - given-names: Tseesuren
+    family-names: Batsuuri
+    email: tseesuren.batsuuri@hdr.mq.edu.au
+    affiliation: "School of Computing, Macquarie University"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"  # TODO: add ORCID (IEEE requires one for every author)
+  - given-names: Shan
+    family-names: Xue
+    email: emma.xue@mq.edu.au
+    affiliation: "School of Computing, Macquarie University"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"  # TODO
+  - given-names: Jian
+    family-names: Yang
+    email: jian.yang@mq.edu.au
+    affiliation: "School of Computing, Macquarie University"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"  # TODO
+  - given-names: Amin
+    family-names: Beheshti
+    email: amin.beheshti@mq.edu.au
+    affiliation: "School of Computing, Macquarie University"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"  # TODO
+  - given-names: Jia
+    family-names: Wu
+    email: jia.wu@mq.edu.au
+    affiliation: "School of Computing, Macquarie University"
+    # orcid: "https://orcid.org/0000-0000-0000-0000"  # TODO
+repository-code: "https://github.com/tseesurenb/steer"
+license: MIT
+keywords:
+  - sequential recommendation
+  - recommender systems
+  - transformer
+  - temporal modeling
+  - attention
+
+# The accompanying paper is under review. Once it is accepted, replace this
+# block with the published reference (type: article, journal, volume, pages,
+# doi) so that `preferred-citation` points at the paper of record.
+preferred-citation:
+  type: unpublished
+  title: "STEER: Sequential Temporal Encoding with Feature Routing for Recommendation"
+  year: 2026
+  notes: "Manuscript under review."
+  authors:
+    - given-names: Tseesuren
+      family-names: Batsuuri
+    - given-names: Shan
+      family-names: Xue
+    - given-names: Jian
+      family-names: Yang
+    - given-names: Amin
+      family-names: Beheshti
+    - given-names: Jia
+      family-names: Wu
