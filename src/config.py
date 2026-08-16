@@ -36,17 +36,6 @@ def get_config():
     parser.add_argument('--device', type=str, default='auto', choices=['auto', 'cpu', 'cuda', 'mps'])
 
     # Temporal signals
-    parser.add_argument('--i_idx', action='store_true', help='item adoption rank, sinusoidal')
-    parser.add_argument('--u_tsabs', action='store_true', help='absolute interaction time, sinusoidal')
-    parser.add_argument('--u_tsrel', type=str, default='none', choices=['none', 'gap', 'tenure', 'both'])
-    parser.add_argument('--i_tsabs', action='store_true', help='item first-adoption time, sinusoidal')
-    parser.add_argument('--i_tsrel', action='store_true', help='item age, log-linear')
-    parser.add_argument('--no_pos', action='store_true', help='disable positional encoding')
-    parser.add_argument('--add_pos_all', action='store_true', help='position embedding on Q, K and V')
-    parser.add_argument('--add_pos_q', action='store_true', help='position embedding on Q (default)')
-    parser.add_argument('--add_pos_k', action='store_true', help='position embedding on K')
-    parser.add_argument('--add_pos_v', action='store_true', help='position embedding on V')
-    parser.add_argument('--uniform_routing', action='store_true', help='uniform 1/3 weights instead of learned')
     parser.add_argument('--t_mode', type=str, default='lnAC_WHYM', help='feature string, e.g. flnAC_HWYM')
 
     # Output
