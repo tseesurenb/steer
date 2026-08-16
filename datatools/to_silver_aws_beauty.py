@@ -1,21 +1,5 @@
 #!/usr/bin/env python3
-"""
-Bronze → Silver conversion for Amazon Beauty and Personal Care dataset.
-
-Input:  bronze/aws-beauty/Beauty_and_Personal_Care.jsonl
-Output: silver/aws-beauty.txt, silver/aws-beauty_item_features.txt
-
-Output format for aws-beauty.txt (4 columns, space-separated):
-    UserID ItemID Timestamp CumulativeCount
-
-Output format for aws-beauty_item_features.txt:
-    Line 1: T_min T_max T_train_cutoff
-    Line 2+: ItemID FirstTimestamp LastTimestamp NumInteractions
-
-Flow: Time filter -> Sort -> Split (90% train) -> Compute item features -> User core
-
-Default: 2020-2022, 20-core user filter, 90% train split
-"""
+"""Bronze → Silver conversion for Amazon Beauty and Personal Care dataset."""
 
 import os
 import json

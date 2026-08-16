@@ -1,13 +1,4 @@
-"""Benchmark the statistics-only rankers under the paper's protocol.
-
-These follow K1-POI (KDD'26), which reports that counting baselines built from the training split reach
-"performance comparable to many carefully designed methods". They are deterministic -- no seeds, no
-training -- so a single run is the complete result, exactly as for TALE.
-
-RecentPop's window is selected on VALIDATION from the same grid the candidate side uses, and the
-selected window is then evaluated once on test. No statistic is ever computed from val or test data;
-only the choice of window uses validation.
-"""
+"""Benchmark the statistics-only rankers under the paper's protocol."""
 import argparse
 import os
 import sys

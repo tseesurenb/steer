@@ -1,26 +1,4 @@
-"""Timestamp-shuffle negative control for the candidate side AS THE PAPER ACTUALLY RUNS IT.
-
-The control targets RAMSH exactly as reported: multi-scale exponentially decayed demand at the
-item's TRUE scale, fitted on the late validation slice. A shuffle control run against any other
-re-ranker variant would not be evidence for the published numbers, because how demand over time
-is measured is the one thing this control is about.
-
-WHAT THE CONTROL DOES
----------------------
-Permute interaction timestamps WITHIN the pre-boundary pool. Then:
-  * which interactions fall before the boundary is unchanged, so every item's LIFETIME count is
-    identical and so is the static popularity ranking,
-  * the train/validation/test split is unchanged, and so is the backbone, which is trained once on
-    real data and frozen for every arm,
-  * only the fine temporal structure is destroyed: the decayed counts at 7, 30, 90 and 365 days,
-    staleness and age.
-If the candidate side's gain is genuinely about when demand happened, it has to collapse here. If it
-survives, the gain was static popularity wearing a temporal costume.
-
-The per-item scale correction alpha is computed from the REAL data and held fixed across arms. It
-converts observed counts to true ones and is not a temporal quantity; letting it move with the
-shuffle would change two things at once.
-"""
+"""Timestamp-shuffle negative control for the candidate side AS THE PAPER ACTUALLY RUNS IT."""
 import argparse
 import os
 import sys

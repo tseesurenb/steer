@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
-"""
-Preprocessing script for Amazon Health and Household dataset.
+"""Preprocessing script for Amazon Health and Household dataset.
 Generates aws-health-time.txt with temporal and popularity features.
-
-Input:  raw/aws-health/Health_and_Household.jsonl
-Output: prep/aws-health/aws-health-time.txt
-
-Output format (6 columns, space-separated):
-    UserID ItemID Timestamp FirstTimestamp ItemPopularitySoFar Decay
 """
 
 import os

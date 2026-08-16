@@ -49,7 +49,6 @@ def get_config():
         parser.error(f'--split must sum to 100, got {sum(args.split)}')
     args.train_ratio = args.split[0] / 100.0
     args.val_ratio = args.split[1] / 100.0
-    args.test_ratio = args.split[2] / 100.0
 
     args.t_tau = 86400.0  # one day in seconds
     args.dataset_folder = DATASET_MAP[args.dataset]

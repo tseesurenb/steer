@@ -1,13 +1,4 @@
-"""Best hyperparameters per baseline per dataset -- GENERATED, do not hand-edit.
-
-The exact benchmark commands behind the baseline rows in Table 2.
-
-Every entry is the argument string to append to
-    python baselines/<model>/benchmark.py --dataset <dataset>
-so a reported number can always be reproduced exactly. Where a (model, dataset) pair has more
-than one recorded command the list holds all of them, newest last, and the caller must choose
-deliberately rather than guess.
-"""
+"""Best hyperparameters per baseline per dataset -- GENERATED, do not hand-edit."""
 
 BEST = {
     ('caser', '30m'): [
@@ -126,14 +117,6 @@ BEST = {
     ],
 }
 
-MISSING = [
-    ('gru4rec', '30m'),
-    ('lightgcn', '30m'),
-    ('sasrec', '30m'),
-    ('tale', '30m'),
-    ('tgcl4sr', '30m'),
-    ('tim4rec', '30m'),
-]
 
 
 
@@ -141,7 +124,7 @@ def command(model, dataset, index=-1):
     """Exact reproduction command for a reported cell. Raises if the config was never recorded."""
     key = (model, dataset)
     if key not in BEST:
-        raise KeyError('no recorded config for %s on %s -- it cannot be reproduced; see MISSING'
+        raise KeyError('no recorded config for %s on %s -- it cannot be reproduced'
                        % (model, dataset))
     return 'python baselines/%s/benchmark.py --dataset %s %s' % (model, dataset, BEST[key][index])
 

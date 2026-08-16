@@ -1,25 +1,4 @@
-"""Statistics-only rankers: no training, no parameters, no gradients.
-
-WHY THESE EXIST
-The paper's own fair-comparison rule requires a popularity/recency-aware baseline for any temporal
-claim. K1-POI (KDD'26) makes the same point empirically:
-counting baselines built from the training split alone reach "performance comparable to many carefully
-designed methods", so a temporal model that cannot beat them has not demonstrated much.
-
-RECENTPOP IS THE ONE THAT MATTERS. STEER's candidate side re-ranks by recent-window item demand, so
-RecentPop is that signal stripped of everything else -- no backbone, no sequence model, no learning. It
-is the tightest possible control on the paper's central mechanism.
-
-WHAT IS DELIBERATELY ABSENT
-K1-POI also reports "User Popularity" (rank items by the user's own visit counts). That baseline does
-not transfer to this protocol: next-item evaluation masks every item the user already consumed, so a
-user's own counts are zero for every candidate that can still be scored. It would rank by ties alone.
-Rather than report a degenerate number, it is omitted and the reason recorded here.
-
-CAUSALITY
-Every count comes from the TRAIN split only. Nothing reads validation or test interactions, and no
-statistic is computed at or after the evaluation cutoff.
-"""
+"""Statistics-only rankers: no training, no parameters, no gradients."""
 from collections import defaultdict
 
 import numpy as np

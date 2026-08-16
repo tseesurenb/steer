@@ -1,25 +1,4 @@
-"""RAMSH — Reliability-Adaptive Multi-Scale Hazard prior (post-hoc, frozen backbone).
-
-Every component is
-licensed by one of our own negative/positive results:
-
-  frozen backbone            <- E22a': end-to-end co-adaptation trains DOWN from the exact post-hoc optimum
-  orthogonality penalty      <- E25: "+both" < "+cand" alone  => force complementarity explicitly
-  multi-scale decayed counts <- multi-window (+23.4%) beat single val-selected window (+18.2%) on 30m
-  EB reliability gate        <- domain gating: works on 30m (~250 ev/item), null on Beauty (~3.6 ev/item)
-  TRUE demand scale          <- the cols4/5 bug: recounting from the filtered file sees only 15-20% of demand
-
-Formulation (item j, scoring time t):
-  c_{j,m}(t) = alpha_j * sum_{t_k < t} exp(-(t - t_k)/tau_m)        multi-scale decayed demand (TRUE scale)
-  x_j(t)     = [log n_j, log c_{j,1}, ..., log c_{j,M}, staleness, age]
-  eta_j(t)   = beta . x_j(t)                                         Cox-style log-intensity
-  R_j        = sum_m c_{j,m}                                         effective recent evidence
-  a_j        = R_j / (R_j + tau_EB)                                  Empirical-Bayes shrinkage gate
-  score(u,j) = f_u(j) + a_j * g(eta_j(t))                            frozen backbone + gated time prior
-
-beta is fit on the LATE validation slice only (the backbone's epoch/HP selection used the early slice), so the
-re-ranker never reuses the model-selection data. tau_EB is selected on that same late-val slice.
-"""
+"""RAMSH — Reliability-Adaptive Multi-Scale Hazard prior (post-hoc, frozen backbone)."""
 import os, sys, argparse, copy
 from collections import defaultdict
 import numpy as np

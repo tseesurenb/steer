@@ -1,17 +1,4 @@
-"""Diagnostic: can a candidate-side item bias improve a tuned SASRec?
-
-Train a tuned SASRec, then at scoring time add a CANDIDATE-side item bias:
-    score(u,i) = sasrec(u,i) + beta * z(bias_i(t_cutoff))
-Bias variants (all causal, computed only from interactions before the cutoff):
-    - static  : lifetime popularity  (SASRec already learns this -> expect ~0 gain)
-    - recentW : popularity in the last W days before cutoff (DYNAMIC -> the real test)
-    - recency : -log staleness (how recently the item was interacted with)
-beta (and window) selected on VALIDATION NDCG@10, applied ONCE to TEST.
-Reports seed-level ΔNDCG@10 vs plain SASRec (beta=0) + paired significance.
-
-If recentW beats static AND beats plain SASRec -> item-global DYNAMIC signal is real
--> SASRec can be beaten, and building the full temporal model is worth it.
-"""
+"""Diagnostic: can a candidate-side item bias improve a tuned SASRec?"""
 import os, sys, argparse, copy
 import numpy as np, torch
 

@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
-"""
-Preprocessing script for Amazon Beauty and Personal Care dataset.
+"""Preprocessing script for Amazon Beauty and Personal Care dataset.
 Generates aws-beauty-time.txt with temporal and popularity features.
-
-Input:  raw/aws-beauty/Beauty_and_Personal_Care.jsonl
-Output: prep/aws-beauty/aws-beauty-time.txt
-
-Output format (6 columns, space-separated):
-    UserID ItemID Timestamp FirstTimestamp ItemPopularitySoFar Decay
 """
 
 import os

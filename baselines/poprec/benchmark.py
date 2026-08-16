@@ -1,19 +1,4 @@
-"""Popularity baselines .
-
-This is that baseline, in three strengths, all NON-PERSONALIZED (one ranking for everyone, minus the
-user's train items). If a model that ignores the user entirely comes close to a sequential recommender,
-that is important to know.
-
-  MostPop     rank by LIFETIME interaction count before the cutoff
-  RecentPop   rank by count in the last W days, W SELECTED ON VALIDATION from the same grid our
-              method uses -- this is the strong version, and the honest competitor to candidate-side
-              recency features
-  DecayPop    rank by exponentially decayed demand sum(exp(-dt/tau)), tau selected on validation
-
-All features are strictly causal (events with t < cutoff only), matching the main protocol. These are
-deterministic given the data -- no trainable parameters, so results are identical across seeds and are
-reported without a std, exactly as v1 reported TALE.
-"""
+"""Popularity baselines ."""
 import argparse
 import os
 import sys
@@ -21,8 +6,8 @@ import sys
 import numpy as np
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-sys.path.insert(0, os.path.join(_ROOT, 'src'))
-sys.path.insert(0, os.path.join(_ROOT, 'scripts'))
+sys.path.insert(0, os.path.join(_ROOT, 'candidate', 'src'))
+sys.path.insert(0, os.path.join(_ROOT, 'candidate', 'scripts'))
 
 from evaluator import _get_valid_users
 from candidate_gauntlet import metrics_from_ranking

@@ -1,14 +1,5 @@
 """STEER backbone: causal Transformer over the user's ordered history with
 temporal feature enrichment.
-
-Each temporal feature is encoded independently and assigned to one of the
-Q, K, or V attention paths by a learned hard assignment (straight-through
-gradient).
-
-Features (9 total):
-- Static: f (t_first), l (t_last), n (n_users)
-- Dynamic: A (age), C (count)
-- Cyclic: H (hour), W (week), M (month), Y (year)
 """
 import torch
 from torch import nn

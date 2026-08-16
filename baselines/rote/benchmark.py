@@ -1,27 +1,4 @@
-"""RoTE-SASRec (SIGIR'26) under THIS paper's protocol, not the one its own repo ships with.
-
-WHY AN ADAPTER RATHER THAN THE UPSTREAM RUNNER
-RoTE's repository splits leave-one-out (`partition_by_leave_one_out`), which is exactly the protocol
-this paper argues against: it lets a model train on interactions that occur after the ones it is tested
-on. Running the upstream script would produce a number that cannot sit in the same table. So the model
-is imported unmodified and driven here with the repo-standard pieces instead:
-
-  * the same chronological 90/5/5 split every other baseline uses (data.py, copied from TALE's, which
-    is model-agnostic),
-  * full ranking over the whole catalogue with the user's train items masked,
-  * best-validation checkpoint on NDCG@10, test evaluated once.
-
-WHY IT IS THE RIGHT BASELINE HERE
-RoTE decomposes each timestamp into coarse-to-fine calendar levels (year / month / day) and injects them
-into self-attention through rotary transformations. That is the published 2026 counterpart of STEER's
-cyclic block, so the comparison isolates HOW calendar structure is injected -- rotary phase on the
-attention scores versus additive routed embeddings -- rather than whether temporal information helps at
-all. The repo also ships a plain SASRec, so the model's own reported gain can be reproduced under our
-split as a sanity check.
-
-Timestamps are raw Unix seconds: modules/temporal_decomposition.py divides by 86400 internally, so gold
-column 3 is fed through unchanged.
-"""
+"""RoTE-SASRec (SIGIR'26) under THIS paper's protocol, not the one its own repo ships with."""
 import argparse
 import os
 import sys

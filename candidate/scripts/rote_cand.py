@@ -1,18 +1,4 @@
-"""RoTE + the published candidate side .
-
-RoTE is the best user-clock baseline. If the item clock still adds on top of it, no amount
-of user-side temporal machinery substitutes for scoring-time item state, which is the
-two-clock thesis in one experiment.
-
-Per seed: train RoTE with its TUNED config (best_configs.py, the Table 2 numbers), keep the
-best-val checkpoint, export full-catalogue score matrices for validation and test users, and
-run the published candidate side unchanged: single window from {7..365}d and tau_EB from
-{0..100} selected on the late-val slice, logistic combiner, test touched once.
-
-Safety: asserts that RoTE's split (its own data.py) matches the load_gold split used to build
-the lifecycle features, user by user. Both read the byte-identical gold file (md5 verified),
-so item indices align by construction.
-"""
+"""RoTE + the published candidate side ."""
 import argparse
 import json
 import os

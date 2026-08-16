@@ -1,10 +1,5 @@
 """SASRec + candidate clock for the portability table, 10 seeds, SAME harness and SAME
 validation-selected configurations as Table 2's SASRec rows.
-
-Replaces the earlier main_table.py-path SASRec rows, whose base numbers came from a
-different tuned configuration and evaluation path and therefore disagreed with Table 2
-Base rows here must reproduce Table 2's
-SASRec values by construction, exactly as the RoTE rows already do via their own adapter.
 """
 import argparse
 import copy

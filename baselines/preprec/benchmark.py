@@ -1,22 +1,4 @@
-"""PrepRec baseline — a standalone model row, not a feature swap.
-
-PrepRec ("A Pre-trained Zero-shot Sequential Recommendation Framework via Popularity Dynamics",
-RecSys 2024) is the closest prior work to the candidate side. Swapping their features into OUR re-ranker answers "are their features
-better than ours" -- it does not answer "is their MODEL better than ours". This does.
-
-WHAT IS REIMPLEMENTED. PrepRec's defining choice is that item representations come from POPULARITY
-DYNAMICS instead of item-ID embeddings -- that is what makes it transferable/zero-shot. We keep exactly
-that: the item table is a small MLP over [coarse percentile, fine percentile, log lifetime popularity],
-computed causally at the train cutoff. Everything else -- transformer stack, BPR loss, trainer, evaluator,
-chronological split, best-val checkpoint, full ranking -- is byte-identical to the SASRec baseline,
-because this file is a clone of it with only the item table replaced.
-
-Running their released code instead would evaluate under THEIR protocol and produce numbers that cannot
-share a table with ours. Every other baseline here is a wrapped reimplementation for the same reason.
-
-HONEST LABEL for the paper: "PrepRec (popularity-dynamics item representations, reimplemented in our
-harness)". Not their pre-trained cross-domain checkpoint, and we do not claim it is.
-"""
+"""PrepRec baseline — a standalone model row, not a feature swap."""
 import sys
 import os
 import copy

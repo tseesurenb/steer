@@ -1,10 +1,4 @@
-"""SASRec: Self-Attentive Sequential Recommendation with temporal encoding.
-
-Reference: Kang & McAuley, "Self-Attentive Sequential Recommendation", ICDM 2018
-
-This implementation includes temporal features using the same encoding as STEER
-but with standard self-attention (Q=K=V).
-"""
+"""SASRec: Self-Attentive Sequential Recommendation with temporal encoding."""
 import torch
 from torch import nn
 import torch.nn.functional as F
@@ -204,54 +198,7 @@ class SASRec(BaseModel, BPRLossMixin):
         # Item embeddings
         self.item_emb = nn.Embedding(num_items + 1, self.d_model, padding_idx=0)
 
-        # Positional encoding (U-idx cell); toggled off by --no_pos
         self.pos_emb = nn.Embedding(args.maxlen + 1, self.d_model, padding_idx=0)
-        self.no_pos = getattr(args, 'no_pos', False)
-
-        # I-idx cell: item adoption-rank encoded as sinusoidal ordinal position
-        # (standard transformer PE applied to the item's cumulative count, not the user index).
-        self.use_i_idx = getattr(args, 'i_idx', False)
-        if self.use_i_idx:
-            d_half = self.d_model // 2
-            i = torch.arange(d_half, dtype=torch.float32)
-            div_term = 10000.0 ** (2 * i / self.d_model)
-            self.register_buffer('rank_div_term', div_term)
-            # Learnable per-cell scale: a fixed unit-amplitude sinusoid has norm ~sqrt(d/2)
-            # (~5.7 at d=64), which swamps the item embedding (~1.3). A learnable scale (init
-            # small) lets the model choose the magnitude — the fair analog of the learnable
-            # position embedding, and the readout of "how much the model wants this cell".
-            self.i_idx_scale = nn.Parameter(torch.tensor(0.1))
-
-        # optional temporal signal toggles (all scale-controlled)
-        self.use_u_tsabs = getattr(args, 'u_tsabs', False)
-        self.use_i_tsabs = getattr(args, 'i_tsabs', False)
-        self.u_tsrel = getattr(args, 'u_tsrel', 'none')
-        self.use_i_tsrel = getattr(args, 'i_tsrel', False)
-        t_tau = getattr(args, 't_tau', 86400.0)
-
-        # Shared sinusoidal bands for absolute timestamps (U-tsAbs, I-tsAbs).
-        # F1 fix: range-match wavelengths to the data span (t_span) so dims don't collapse;
-        # angle = t / freqs -> freqs = lambda / (2*pi). Falls back to legacy base=1e4 if no span.
-        if self.use_u_tsabs or self.use_i_tsabs:
-            d_half = self.d_model // 2
-            i = torch.arange(d_half, dtype=torch.float32)
-            t_span = getattr(args, 't_span', None)
-            if t_span is not None and t_span > 0:
-                lam = float(t_tau) * (float(t_span) / float(t_tau)) ** (i / max(d_half - 1, 1))
-                self.register_buffer('ts_freqs', lam / (2 * math.pi))
-            else:
-                self.register_buffer('ts_freqs', t_tau * (10000.0 ** (2 * i / self.d_model)))
-        if self.use_u_tsabs:
-            self.u_tsabs_scale = nn.Parameter(torch.tensor(0.1))
-        if self.use_i_tsabs:
-            self.i_tsabs_scale = nn.Parameter(torch.tensor(0.1))
-        # Relative-time cells: log-linear via Linear(1,d) (the projection self-scales)
-        if self.u_tsrel in ('gap', 'both'):
-            self.u_gap_proj = nn.Linear(1, self.d_model)
-        if self.u_tsrel in ('tenure', 'both'):
-            self.u_tenure_proj = nn.Linear(1, self.d_model)
-        if self.use_i_tsrel:
-            self.i_age_proj = nn.Linear(1, self.d_model)
 
         # Temporal settings (always enabled)
         t_mode_full = getattr(args, 't_mode', 'lnAC_WHYM')
@@ -288,38 +235,6 @@ class SASRec(BaseModel, BPRLossMixin):
         self.ln_final = nn.LayerNorm(self.d_model)
         self._init_weights()
 
-    def _sinusoidal_rank(self, rank):
-        """Sinusoidal encoding of item adoption-rank (I-idx cell)."""
-        angles = rank.float().unsqueeze(-1) / self.rank_div_term
-        return torch.cat([angles.sin(), angles.cos()], dim=-1)
-
-    def _sinusoidal_time(self, t):
-        """Sinusoidal encoding of an absolute timestamp (day-scale bands)."""
-        angles = t.float().unsqueeze(-1) / self.ts_freqs
-        return torch.cat([angles.sin(), angles.cos()], dim=-1)
-
-    @staticmethod
-    def _log_lin(x):
-        """log1p of a (non-negative) magnitude, shaped [..., 1] for a Linear projection."""
-        return torch.log1p(x.clamp(min=0).float()).unsqueeze(-1)
-
-    def _user_rel(self, t, mask, kind):
-        """User-frame relative time from reconstructed interaction time t [B, L]."""
-        m = mask.bool()
-        if kind == 'gap':
-            gap = torch.zeros_like(t)
-            gap[:, 1:] = t[:, 1:] - t[:, :-1]
-            # zero out any step whose previous position is padding (left-padded seqs)
-            prev_pad = torch.zeros_like(m)
-            prev_pad[:, 1:] = ~m[:, :-1]
-            gap = gap.masked_fill(prev_pad | ~m, 0.0)
-            return gap.clamp(min=0)
-        else:  # tenure
-            t_inf = t.masked_fill(~m, float('inf'))
-            t_first = t_inf.min(dim=1, keepdim=True).values          # [B,1] earliest real t
-            ten = (t - t_first).masked_fill(~m, 0.0)
-            return ten.clamp(min=0)
-
     def _init_weights(self):
         for module in self.modules():
             if isinstance(module, nn.Embedding):
@@ -339,30 +254,10 @@ class SASRec(BaseModel, BPRLossMixin):
         # Item embeddings
         seq_emb = self.item_emb(seq) * self.emb_scale
 
-        # Position embeddings (U-idx cell)
-        if not self.no_pos:
-            positions = torch.arange(1, seq_len + 1, device=seq.device).unsqueeze(0).expand(batch_size, -1)
-            positions = positions * mask.long()
-            seq_emb = seq_emb + self.pos_emb(positions)
-
-        # I-idx cell: item adoption-rank as sinusoidal ordinal position (learnable scale)
-        if self.use_i_idx and seq_count is not None:
-            seq_emb = seq_emb + self.i_idx_scale * self._sinusoidal_rank(seq_count)
-
-        # optional temporal signals
-        # Reconstruct interaction absolute time t = item_first_adoption + age (STEER pattern).
-        if (self.use_u_tsabs or self.u_tsrel != 'none') and seq_age is not None:
-            t_inter = self.item_t_first[seq] + seq_age.float()
-            if self.use_u_tsabs:                                  # U-tsAbs: when the user acted
-                seq_emb = seq_emb + self.u_tsabs_scale * self._sinusoidal_time(t_inter)
-            if self.u_tsrel in ('gap', 'both'):                   # U-tsRel: inter-event gap
-                seq_emb = seq_emb + self.u_gap_proj(self._log_lin(self._user_rel(t_inter, mask, 'gap')))
-            if self.u_tsrel in ('tenure', 'both'):                # U-tsRel: tenure since user first
-                seq_emb = seq_emb + self.u_tenure_proj(self._log_lin(self._user_rel(t_inter, mask, 'tenure')))
-        if self.use_i_tsabs:                                      # I-tsAbs: item vintage (first-adoption era)
-            seq_emb = seq_emb + self.i_tsabs_scale * self._sinusoidal_time(self.item_t_first[seq])
-        if self.use_i_tsrel and seq_age is not None:              # I-tsRel: item age (lifecycle stage)
-            seq_emb = seq_emb + self.i_age_proj(self._log_lin(seq_age.float()))
+        # Position embeddings
+        positions = torch.arange(1, seq_len + 1, device=seq.device).unsqueeze(0).expand(batch_size, -1)
+        positions = positions * mask.long()
+        seq_emb = seq_emb + self.pos_emb(positions)
 
         # Apply temporal encoding
         t_first = self.item_t_first[seq]

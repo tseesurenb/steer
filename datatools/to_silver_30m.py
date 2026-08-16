@@ -1,23 +1,5 @@
 #!/usr/bin/env python3
-"""
-Preprocess 30music dataset.
-
-Input:  gold/30m/30m-time.txt (preprocessed 30Music data)
-Output: silver/30m.txt, silver/30m_item_features.txt
-
-Output format for 30m.txt (4 columns, space-separated):
-    UserID ItemID Timestamp CumulativeCount
-
-Output format for 30m_item_features.txt:
-    Line 1: T_min T_max T_train_cutoff
-    Line 2+: ItemID FirstTimestamp LastTimestamp NumInteractions
-
-Steps:
-1. Remove repeated interactions (keep only first per user-item pair)
-2. Compute item features from train portion
-3. Apply user/item core filters
-4. Output silver format (4 columns)
-"""
+"""Preprocess 30music dataset."""
 
 import os
 import argparse

@@ -1,25 +1,4 @@
-"""PrepRec popularity-dynamics features, ported to OUR protocol (fair-comparison baseline).
-
-WHY: PrepRec (RecSys 2024) is the closest prior art to our candidate-side method, so a fair
-popularity-dynamics baseline is required for any temporal claim.
-
-WHY PORT RATHER THAN RUN THEIR REPO: PrepRec splits **leave-one-out per user**; we split **globally
-chronologically**. Numbers from their pipeline are not comparable to ours. Porting the representation and
-running it through our harness isolates the thing we actually want to compare — the FEATURE DESIGN —
-with split, evaluation, tuning budget and seeds held identical.
-
-THEIR METHOD (from baselines/preprec/upstream/data/data.py):
-    counter[item] += weight ** (last_period - period)        # weight = 0.5, exponential decay over periods
-    perc          = 100 * rankdata(counter, "average") / n   # PERCENTILE RANK across items at that time
-    coarse period = 366/12 ~= 30.5 d  (t1_size = 10 periods)
-    fine   period = 366/62 ~=  5.9 d  (t2_size =  5 periods)
-    items unseen in the window get percentile 0
-
-DIFFERENCES FROM OURS (this is what the experiment measures):
-    PrepRec : 2 scales, PERCENTILE-RANK encoded (relative, transferable)
-    ours    : 4 scales, log1p of the ABSOLUTE decayed count
-Everything else — backbone, split, metric, tuning, seeds — is held fixed.
-"""
+"""PrepRec popularity-dynamics features, ported to OUR protocol (fair-comparison baseline)."""
 import numpy as np
 from scipy.stats import rankdata
 

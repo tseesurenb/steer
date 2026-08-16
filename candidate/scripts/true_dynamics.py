@@ -1,25 +1,4 @@
-"""TRUE causal item dynamics — uses the preserved pre-filter statistics instead of recounting.
-
-WHY THIS EXISTS:
-  The gold format is `UserID ItemID Timestamp CumulativeCount Age` where col4/col5 are the TRUE item
-  dynamics computed BEFORE user/item filtering (see data/preprocessing.md "Item Stats BEFORE Any
-  Filtering"), and item_features.txt holds the TRUE `t_first t_last n_users` per item.
-  The earlier candidate-side code (`load_interactions` + `causal_item_features`) read only cols 1-3 and
-  RECOUNTED popularity from the FILTERED file. Measured damage (median observed/true popularity):
-      30m 1.19 (fine — item-core-150 keeps items dense)   beauty 0.20   health 0.15
-  So temporal features on beauty/health were built from ~15-20% of real demand => noise, while 30m was
-  effectively correct. Any cross-domain comparison built on that is invalid.
-
-WHAT THIS DOES
-  Reconstructs each item's TRUE cumulative-demand trajectory from col4, then answers
-  "true demand of item j in the window (C-w, C]" as a difference of true counts — which INCLUDES the
-  interactions of users removed by the core filter.
-
-  col4 is live only up to the preprocessing train cutoff (t_cut, = 90% of span; verified: it freezes
-  afterwards). Past t_cut we extrapolate with the item's own thinning factor
-      alpha_j = true_count_j(t_cut) / observed_count_j(t_cut)      (>=1, estimated on train only)
-  applied to the observed increments. All features at cutoff C use only interactions with t < C.
-"""
+"""TRUE causal item dynamics — uses the preserved pre-filter statistics instead of recounting."""
 import os
 import numpy as np
 

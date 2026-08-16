@@ -1,30 +1,4 @@
-"""Cache trained backbones so candidate-side experiments don't retrain them.
-
-WHY
----
-Candidate-side / re-ranking experiments FREEZE the backbone: they train SASRec or STEER once, then fit a
-small re-ranker on top. Within one script run the backbone is already reused across the window grid, but
-across runs it is not — so changing the FEATURE SOURCE (e.g. TrueDynamics -> ExactDynamics) retrained 150
-epochs to produce a bit-identical backbone. That is the whole cost of these experiments.
-
-This module caches the best-validation checkpoint keyed by everything that can change it. A cache hit
-rebuilds the model and loads the state dict, so the only remaining work is one scoring forward pass.
-
-CORRECTNESS
------------
-* The key covers model, dataset, seed, every hyperparameter, epoch budget, t_mode, AND the training-data
-  file's size+mtime. Touching the gold rows therefore invalidates the cache automatically.
-* PROTOCOL_VERSION is bumped by hand whenever src/protocol.py's selection logic changes; stale entries
-  can never be silently reused.
-* The cache stores the state dict that `train_select` had already restored (the best-validation
-  checkpoint), so a hit is equivalent to a miss by construction. `--verify_cache` re-trains and asserts
-  bit-identical test metrics.
-* `set_seed(seed)` is called on the hit path too, so downstream RNG consumers see the same stream as they
-  would after a real training run.
-
-NOT CACHED: the score matrices. For beauty that is ~10k users x 182k items x 4B = 7.3 GB per seed.
-Recomputing scores from a cached checkpoint is a single forward pass -- cheap next to 150 epochs.
-"""
+"""Cache trained backbones so candidate-side experiments don't retrain them."""
 import hashlib
 import json
 import os

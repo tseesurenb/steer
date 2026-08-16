@@ -1,24 +1,5 @@
 #!/usr/bin/env python3
-"""
-Bronze → Silver conversion for Amazon Health and Household dataset.
-
-Input:  bronze/aws-health/Health_and_Household.jsonl
-Output: silver/aws-health.txt, silver/aws-health_item_features.txt
-
-Output format for aws-health.txt (4 columns, space-separated):
-    UserID ItemID Timestamp CumulativeCount
-
-Output format for aws-health_item_features.txt:
-    Line 1: T_min T_max T_train_cutoff (timestamp range and train cutoff)
-    Line 2+: ItemID FirstTimestamp LastTimestamp NumInteractions
-
-Flow: Time filter -> Split (90% train) -> Compute item features from train -> User core
-
-IMPORTANT: Item dynamics (first_ts, cumulative_count) are computed from
-TRAIN portion only (first 90% by time) to avoid data leakage.
-
-Default: 2020-2022, 20-core user filter, 90% train split
-"""
+"""Bronze → Silver conversion for Amazon Health and Household dataset."""
 
 import os
 import json

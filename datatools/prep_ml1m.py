@@ -1,13 +1,6 @@
 #!/usr/bin/env python3
-"""
-Preprocessing script for MovieLens 1M dataset.
+"""Preprocessing script for MovieLens 1M dataset.
 Generates ml-1m-time.txt with temporal and popularity features.
-
-Input:  raw/ml-1m/ratings.dat
-Output: prep/ml-1m/ml-1m-time.txt
-
-Output format (5 columns, space-separated):
-    UserID ItemID Timestamp CumulativeCount Age
 """
 
 import os

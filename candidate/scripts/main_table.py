@@ -1,34 +1,4 @@
-"""Table 3 for the v2 paper: HR@10/@20 and NDCG@10/@20, 5 seeds, in v1's exact format + significance.
-
-PROTOCOL (identical for every arm, and identical to the baselines in baselines/*/benchmark.py)
-----------------------------------------------------------------------------------------------
-  * global CHRONOLOGICAL split 90/5/5; cold items dropped from val/test
-  * train to the budget, keep the BEST-VALIDATION checkpoint (NDCG@10), touch TEST once
-  * FULL ranking over the catalogue, train items masked
-  * evaluated on ALL valid test users -- the same convention v1 and the baseline scripts use.
-    (Our earlier tables used the users common to every arm, needed for paired CIs, which shifted
-     absolute values by up to 14% and made them non-comparable to the baseline columns.)
-  * per-user scores are dumped so paired significance can be computed WITHOUT re-running anything
-
-ARMS
-  B  STEER               v1's own post-search config (TUNED_STEER), warmup=20
-  D  STEER + candidate   post-hoc re-ranker on the FROZEN STEER backbone
-                         recency window SELECTED ON VALIDATION from WINDOW_GRID, per dataset per seed
-
-SASRec IS NOT COMPUTED HERE. It comes from baselines/sasrec/benchmark.py like every other baseline, so
-the table contains exactly ONE SASRec number. Our pipeline enforces warmup=20 (STEER needs >=20 epochs);
-the baseline runners do not, so each baseline takes its own best-validation checkpoint whenever it falls
--- DiffRec may peak in a handful of epochs, SASRec peaks early on sparse data. Forcing one warmup on all
-models would handicap whichever model does not fit the rule. Computing SASRec through OUR pipeline gave
-0.0027 on health versus 0.0035 through the baseline runner: the same model, two numbers, and the weaker
-one would have inflated every gain we report.
-
-WHY A SINGLE WINDOW RATHER THAN THE 4-SCALE BANK
-  Multi-scale wins only on 30Music (+8.6%) and loses on health (-5.1%), ties on beauty, loses on ML-1M.
-  Three of four datasets prefer the single window, its mechanism is not in question, and it avoids the
-  unanswerable "why 7/30/90/365?". The bank is reported as an ABLATION (--bank multi) rather than as
-  the method. The window is chosen on validation, never on test.
-"""
+"""Table 3 for the v2 paper: HR@10/@20 and NDCG@10/@20, 5 seeds, in v1's exact format + significance."""
 import argparse
 import json
 import os

@@ -1,29 +1,4 @@
-"""Simple re-ranker baselines: backbone score plus ONE (or two) trivial item features.
-
-The paper shows the 5-input candidate side beats the backbone
-and that user-invariant rules without the score do not reach it. The missing middle is a trivial
-re-ranker that KEEPS the score and adds one simple column. If score+log-popularity already
-captures most of the gain, the lifecycle vector is over-engineered. This measures that directly.
-
-Design:
-  * datasets ml-1m / 30m / health, 10 seeds, cached t_mode='' STEER backbones from the fourway.
-  * every arm fit with the published combiner protocol (fit_prior on val, hparams on late-val).
-  * (w, tau_EB) retuned PER ARM on the late-val slice, same grids as the headline. Arms without
-    the demand column have nothing to tune.
-  * score-only is NOT fit: the backbone row IS score-only (monotone map).
-  * report absolute deltas with seed CIs first; share-of-gain secondary, per-seed, NA if the
-    full-minus-backbone CI includes zero.
-
-Arms (single-window features: F columns = [log_static, log_c{w}d, staleness, age]):
-  backbone          the cached backbone ranking, no fit
-  +logn             score + log n_j                       (lifetime popularity)
-  +stale            score + s_j
-  +age              score + a_j
-  +logc             score + log c_j(tau), tau_EB=0        (ungated demand, w tuned)
-  +gc               score + g_j log c_j(tau)              (gated demand, w and tau_EB tuned)
-  +logn+stale       score + [log n_j, s_j]                (no-demand foil)
-  full              score + [log n, g log c, s, a]        (published candidate side, reproduced)
-"""
+"""Simple re-ranker baselines: backbone score plus ONE (or two) trivial item features."""
 import argparse
 import json
 import os

@@ -1,13 +1,6 @@
 """Popularity-only control: rank candidates by item demand features
 ALONE, no backbone. Closes the stated limitation that the shuffle control was the only evidence the
 candidate side is not a popularity rule.
-
-Two user-invariant rules, each selected on the late-val slice where it has a knob:
-  static : score_j = log(1 + n_j)                       (lifetime popularity, no knob)
-  recency: score_j = g_j * log(1 + c_j(tau))            ((w, tau_EB) selected on late-val)
-
-Both are deterministic given the split (no training), so one evaluation per dataset. Comparators come
-from the tied fourway (backbone alone / + candidate side).
 """
 import argparse
 import json

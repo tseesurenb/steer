@@ -1,26 +1,4 @@
-"""CORRECTED cross-domain candidate-side test — uses TRUE pre-filter item dynamics (see true_dynamics.py).
-
-Supersedes the first cross-domain run, whose features were RECOUNTED from the user-core-filtered file and
-therefore saw only ~20%% (beauty) / 15%% (health) of real demand while 30m was ~correct (item-core-150).
-
-Original docstring follows.
-Cross-domain candidate-side temporal test with VAL-SELECTED recency window (F8).
-
-The 30m (music) result said: the +23% is essentially recent-30d demand vs lifetime popularity.
-Open question: is the 30-day window music-specific? E-commerce (Beauty/Health) has slower
-reorder/product-lifecycle cycles, so forcing music's 7/30/90 could under-serve it.
-
-Here the recency window is a HYPERPARAMETER selected on VALIDATION, per domain:
-  candidate window grid W in {7, 14, 30, 60, 90, 180, 365} days
-  features per window w:  [log_static, log_rec_w, staleness, age, momentum_w]
-  momentum_w = log1p(rec_w) - log1p(rec_long * w/long)          (long = 365d, the slowest cycle)
-  -> fit LINEAR re-ranker on VAL for each w, pick best-val w, apply ONCE to TEST.
-
-Also reports, for the val-selected window, the leave-one-out feature importance, so we can compare
-WHICH features matter per domain (music: rec30 + static; e-commerce: ?).
-
-Uses the per-domain TUNED SASRec config (fair baseline). Full-ranking NDCG@10, leakage-safe (t'<cutoff).
-"""
+"""CORRECTED cross-domain candidate-side test — uses TRUE pre-filter item dynamics (see true_dynamics.py)."""
 import os, sys, argparse, copy
 from collections import defaultdict
 import numpy as np, torch

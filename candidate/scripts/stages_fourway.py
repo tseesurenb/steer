@@ -1,33 +1,4 @@
-"""Table VIII rebuilt as ONE experiment: the four placements of temporal information.
-
-WHY THIS EXISTS
----------------
-The published stage table is assembled from two different experiments. Its first two rows come from
-runs/ablation_fix (fixed hyperparameters, 5 seeds) and its last row from the main benchmark (tuned,
-10 seeds), so the step from "input side only" to "full STEER" changes the candidate side AND the seed
-count AND the hyperparameter selection at the same time. It also has no row for the candidate side on
-its own, so it cannot say whether the candidate side needs the input side or works without it.
-
-The two-way grid in runs/headline/*_grid.npz does have a candidate-only arm, but it cannot be pasted
-into that table: its arm A is a plain SASRec, whereas the stage table's first row is STEER's own
-configuration with the temporal features switched off, and the two evaluate on different user sets
-(grid "neither" is .0556 on 30Music where the stage table says .0526).
-
-So all four rows are produced here, in one pass, at one configuration:
-
-    neither          STEER config, t_mode=''            backbone only
-    input only       STEER config, t_mode=lnAC_WHYM     backbone only
-    candidate only   STEER config, t_mode=''            + RAMSH re-ranking
-    both (full)      STEER config, t_mode=lnAC_WHYM     + RAMSH re-ranking
-
-Row 3 minus row 1 is the candidate side alone. Row 4 minus row 2 is the candidate side on top of the
-input side. Row 4 minus row 3 is what the input side adds once the candidate side is present. Each of
-those differences now isolates exactly one thing, which is the property the current table lacks.
-
-The two backbones are shared between rows: row 1 and row 3 use the SAME trained model, as do rows 2
-and 4, so the candidate side is the only difference within each pair and the backbone cache is hit
-twice per seed rather than trained twice.
-"""
+"""Table VIII rebuilt as ONE experiment: the four placements of temporal information."""
 import argparse
 import json
 import os

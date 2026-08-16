@@ -1,24 +1,4 @@
-"""E11 baseline GAUNTLET — the decisive Outcome A/B/C experiment (C-FR2).
-
-Determines whether candidate-side dynamic item state is a METHOD (A), a MISSING-BASELINE
-paper (B), or nothing (C). Trains SASRec, then compares, with full-ranking + causal features:
-
-  SASRec                              (baseline)
-  SASRec + recent-pop bias            (additive; E9)
-  SASRec + momentum bias              (additive)
-  LINEAR re-ranker  (LogReg over [sasrec_score, item temporal features])
-  GBDT   re-ranker  (HistGradientBoosting over the same)   <- the go/no-go killer
-
-Metrics per model: NDCG@10 + coverage@10 + avg recommended log-popularity + TAIL-NDCG@10
-(bottom-50%-popularity items) — to expose "popularity chasing".
-
-Decision:
-  GBDT ≈ additive recent-pop  -> Outcome B (SASRec just needs a causal recent-pop bias)
-  GBDT >> additive            -> interaction helps -> Outcome A territory (build interaction model)
-  gains vanish / coverage+tail collapse -> Outcome C
-
-Causal: all item features use only interactions with t < cutoff (val_cut / test_cut).
-"""
+"""E11 baseline GAUNTLET — the decisive Outcome A/B/C experiment (C-FR2)."""
 import os, sys, argparse, copy
 import numpy as np, torch
 from sklearn.linear_model import LogisticRegression

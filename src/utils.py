@@ -17,12 +17,6 @@ def print_once(msg, key=None):
         _printed_messages.add(k)
         print(msg)
 
-def reset_print_once():
-    """Reset printed messages (call at start of new experiment)."""
-    global _printed_messages
-    _printed_messages.clear()
-
-
 class Logger:
     """Logger that writes to both console and file."""
 

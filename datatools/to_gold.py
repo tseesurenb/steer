@@ -1,28 +1,5 @@
 #!/usr/bin/env python3
-"""
-Silver → Gold conversion (universal for all datasets).
-
-Input:  silver/{dataset}.txt (UserID ItemID Timestamp CumulativeCount)
-        silver/{dataset}_item_features.txt (item features from train)
-Output: gold/{dataset}/{dataset}-time.txt
-        gold/{dataset}/item_features.txt (reindexed item features)
-
-Output format for {dataset}-time.txt (5 columns, space-separated):
-    UserID ItemID Timestamp CumulativeCount Age
-
-Output format for item_features.txt:
-    Line 1: T_min T_max T_cutoff
-    Line 2+: NewItemID FirstTimestamp LastTimestamp NumInteractions
-
-Applies:
-    - Reindexing (1 to N)
-    - Age computation using first_ts from item_features
-    - Reindex item_features.txt for model consumption
-
-The silver file already contains CumulativeCount computed from train data.
-The item_features file contains first_ts computed from train data.
-Age = timestamp - first_ts (for items seen in train, else 0).
-"""
+"""Silver → Gold conversion (universal for all datasets)."""
 
 import os
 import argparse

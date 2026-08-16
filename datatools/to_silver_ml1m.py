@@ -1,20 +1,5 @@
 #!/usr/bin/env python3
-"""
-Bronze → Silver conversion for MovieLens 1M dataset.
-
-Input:  bronze/ml-1m/ratings.dat
-Output: silver/ml-1m.txt, silver/ml-1m_item_features.txt
-
-Output format for ml-1m.txt (4 columns, space-separated):
-    UserID ItemID Timestamp CumulativeCount
-
-Output format for ml-1m_item_features.txt:
-    Line 1: T_min T_max T_train_cutoff
-    Line 2+: ItemID FirstTimestamp LastTimestamp NumInteractions
-
-Flow: Load -> Sort -> Split (90% train) -> Compute item features from train
-(No time filter, no user core - ML-1M is already clean)
-"""
+"""Bronze → Silver conversion for MovieLens 1M dataset."""
 
 import os
 from collections import defaultdict

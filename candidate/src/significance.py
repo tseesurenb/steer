@@ -1,12 +1,4 @@
-"""Paired significance testing for model comparison.
-
-Consumes the per-user metric dicts produced by evaluator.evaluate(..., per_user=True)
-and computes a paired-bootstrap 95% CI on the difference (A - B) of a metric, plus a
-Wilcoxon signed-rank test when scipy is available.
-
-A "clear win" for A over B on a metric = the paired-bootstrap CI on the mean difference
-excludes zero (and lies above it).
-"""
+"""Paired significance testing for model comparison."""
 import numpy as np
 
 
@@ -67,21 +59,6 @@ def paired_bootstrap(pu_a, pu_b, metric='ndcg@10', n_boot=10000, alpha=0.05, see
         'significant': (lo > 0) or (hi < 0),  # CI excludes zero (either direction)
         'a_wins': lo > 0,                     # A significantly better than B
     }
-
-
-def holm_correction(pvals, alpha=0.05):
-    """Holm-Bonferroni: return boolean array of which hypotheses are rejected."""
-    pvals = np.asarray(pvals, dtype=np.float64)
-    m = len(pvals)
-    order = np.argsort(pvals)
-    reject = np.zeros(m, dtype=bool)
-    for rank, i in enumerate(order):
-        thresh = alpha / (m - rank)
-        if pvals[i] <= thresh:
-            reject[i] = True
-        else:
-            break  # once one fails, all larger p-values fail
-    return reject
 
 
 def format_verdict(res, name_a='A', name_b='B'):

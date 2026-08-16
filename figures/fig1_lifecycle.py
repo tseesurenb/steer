@@ -1,13 +1,4 @@
-"""Figure 1 (v2): why the candidate needs its own clock, drawn from real 30Music data.
-
-Three archetypal items' weekly adoption series over the year, with the prediction boundary tau
-(90% of the timeline) marked: a FADED HIT (top by lifetime count, dead at tau), a STEADY item
-(high on both), and a RISER (modest lifetime count, top of recent demand at tau). The annotated
-ranks are computed exactly the way the model sees them: lifetime count n_j vs decayed demand
-c_j(tau) with the paper's selected 30Music window w = 7d.
-
-Output: figures/fig1_two_clocks_data.pdf.
-"""
+"""Figure 1 (v2): why the candidate needs its own clock, drawn from real 30Music data."""
 import os
 import sys
 
