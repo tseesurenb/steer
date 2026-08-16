@@ -259,7 +259,7 @@ class SASRec(BaseModel, BPRLossMixin):
             # position embedding, and the readout of "how much the model wants this cell".
             self.i_idx_scale = nn.Parameter(torch.tensor(0.1))
 
-        # --- Timestamp design cells (all scale-controlled) ---
+        # optional temporal signal toggles (all scale-controlled)
         self.use_u_tsabs = getattr(args, 'u_tsabs', False)
         self.use_i_tsabs = getattr(args, 'i_tsabs', False)
         self.u_tsrel = getattr(args, 'u_tsrel', 'none')
@@ -408,7 +408,7 @@ class SASRec(BaseModel, BPRLossMixin):
         if self.use_i_idx and seq_count is not None:
             seq_emb = seq_emb + self.i_idx_scale * self._sinusoidal_rank(seq_count)
 
-        # --- Timestamp design cells ---
+        # optional temporal signals
         # Reconstruct interaction absolute time t = item_first_adoption + age (STEER pattern).
         if (self.use_u_tsabs or self.u_tsrel != 'none') and seq_age is not None:
             t_inter = self.item_t_first[seq] + seq_age.float()

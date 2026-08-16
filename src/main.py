@@ -20,8 +20,6 @@ from utils import set_seed, get_device, get_model, init_wandb, setup_model, get_
 
 def main():
     args = get_config()
-
-    # Setup logging
     log_path, logger = setup_logging(args)
 
     try:
@@ -45,7 +43,6 @@ def main():
         trainer = Trainer(model, train_loader, args, device)
         user_val = dataset_info['user_val']
 
-        # Track best model by NDCG@10 (standard practice)
         best_val_ndcg = 0.0
         best_state = None
         best_epoch = 0

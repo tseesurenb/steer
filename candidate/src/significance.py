@@ -5,7 +5,7 @@ and computes a paired-bootstrap 95% CI on the difference (A - B) of a metric, pl
 Wilcoxon signed-rank test when scipy is available.
 
 A "clear win" for A over B on a metric = the paired-bootstrap CI on the mean difference
-excludes zero (and lies above it). This is the verdict engine for the design-space study.
+excludes zero (and lies above it).
 """
 import numpy as np
 
