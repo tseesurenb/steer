@@ -8,15 +8,14 @@ table and figure in the paper.
 ## Layout
 
 ```
-src/                 backbone framework: STEER, SASRec, training, evaluation, temporal features
-candidate/
-  src/               the same framework plus the shared evaluation protocol (protocol.py)
-  scripts/           item-clock scripts: re-ranker, ablations, controls, portability
+src/                 the method: STEER and SASRec backbones (models/), the item-clock
+                     re-ranker (ramsh.py, item_demand_dynamics.py, candidate_ranking.py),
+                     training, evaluation, protocol
+experiments/         drivers and figure scripts that reproduce the paper's tables and figures
 baselines/           one folder per baseline, each with its own benchmark.py
 datatools/           raw -> silver -> gold dataset preprocessing
 configs/             best configurations and hyperparameter search records
 artifacts/           frozen outputs: significance detail, 2x2 factorial, placement JSONs
-figures/             scripts that draw the paper figures
 requirements.txt
 ```
 
@@ -78,14 +77,14 @@ python baselines/<model>/benchmark.py --dataset <ds> <recorded args>   # ds in {
 STEER rows (backbone plus candidate side, arms B and D):
 
 ```bash
-python candidate/scripts/main_table.py --dataset ml-1m  --seeds 10 --device cuda
-python candidate/scripts/main_table.py --dataset 30m    --seeds 10 --device cuda
-python candidate/scripts/main_table.py --dataset beauty --seeds 10 --device cuda
-python candidate/scripts/main_table.py --dataset health --seeds 10 --device cuda
+python experiments/main_table.py --dataset ml-1m  --seeds 10 --device cuda
+python experiments/main_table.py --dataset 30m    --seeds 10 --device cuda
+python experiments/main_table.py --dataset beauty --seeds 10 --device cuda
+python experiments/main_table.py --dataset health --seeds 10 --device cuda
 ```
 
 The STEER per-dataset configurations are the `TUNED_STEER` dict in
-`candidate/scripts/cross_domain_true.py`. The candidate side selects one recency window
+`experiments/cross_domain_transfer.py`. The candidate side selects one recency window
 from {7, 14, 30, 60, 90, 180, 365} days and one empirical-Bayes strength from
 {0, 1, 5, 20, 100} on the late validation slice (92.5 to 95 percent of the time span),
 per dataset per seed, and never sees test.
@@ -100,9 +99,9 @@ and Holm correction is applied across the four datasets within each metric.
 ### Table 4 (portability of the item clock)
 
 ```bash
-python candidate/scripts/sasrec_portability.py --dataset <ds> --seeds 10 --device cuda   # SASRec host
-python candidate/scripts/rote_cand.py          --dataset <ds> --seeds 10 --device cuda   # RoTE host
-python candidate/scripts/rote_battery.py       --dataset <ds> --seeds 10 --device cuda   # validity battery
+python experiments/sasrec_portability.py --dataset <ds> --seeds 10 --device cuda   # SASRec host
+python experiments/rote_cand.py          --dataset <ds> --seeds 10 --device cuda   # RoTE host
+python experiments/rote_battery.py       --dataset <ds> --seeds 10 --device cuda   # validity battery
 ```
 
 `sasrec_portability.py` retrains SASRec under the exact Table 2 validation-selected
@@ -112,8 +111,8 @@ the clock-only, locked-configuration, and timestamp-shuffle checks reported in t
 ### Table 5 and Figure 3 (where the clock helps: four placements)
 
 ```bash
-python candidate/scripts/stages_fourway.py --dataset <ds> --seeds 10 --device cuda
-python figures/fig_placement.py   # reads artifacts/placement/*.json
+python experiments/stages_fourway.py --dataset <ds> --seeds 10 --device cuda
+python experiments/fig_placement.py   # reads artifacts/placement/*.json
 ```
 
 The frozen per-dataset placement results used by the figure ship in
@@ -122,14 +121,14 @@ The frozen per-dataset placement results used by the figure ship in
 ### Table 6 (timestamp-shuffle control)
 
 ```bash
-python candidate/scripts/shuffle_control_ramsh.py --dataset <ds> --seeds 10 --device cuda
+python experiments/shuffle_control_ramsh.py --dataset <ds> --seeds 10 --device cuda
 ```
 
 ### Figure 4 (popularity-only control)
 
 ```bash
-python candidate/scripts/pop_only_baseline.py --dataset <ds>
-python figures/fig_poponly.py
+python experiments/pop_only_baseline.py --dataset <ds>
+python experiments/fig_poponly.py
 ```
 
 ### Section 4.6 factorial ablation
@@ -141,7 +140,7 @@ and the input-side toggle in the backbone (`--t_mode`).
 ### Simple re-ranker decomposition (Section 4.5)
 
 ```bash
-python candidate/scripts/simple_reranker.py --dataset <ds> --seeds 10 --device cuda
+python experiments/simple_reranker.py --dataset <ds> --seeds 10 --device cuda
 ```
 
 ### Backbone alone
@@ -163,6 +162,4 @@ configuration and the checkpoint. Test is touched once.
 - Seeds are 42 to 51 throughout.
 - Weights and Biases logging is opt-in (`--wandb`) and reads credentials only from your
   own environment.
-- `candidate/scripts` and `src` contain modules with identical names (`data.py`,
-  `trainer.py`, and so on). Scripts manage `sys.path` themselves. Run everything from
-  the repository root.
+- Scripts manage `sys.path` themselves. Run everything from the repository root.

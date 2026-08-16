@@ -235,7 +235,7 @@ def get_data_loaders(data_path, args):
 
     # Check which dynamic features are needed
     t_mode = getattr(args, 't_mode', 'lnAC_WHYM')
-    need_age = 'A' in t_mode   # A=age (pre-computed)
+    need_age = ('A' in t_mode) or ('G' in t_mode) or getattr(args, 'iattn', False)
     need_count = 'C' in t_mode  # C=count (pre-computed)
 
     # Create dataset and loader

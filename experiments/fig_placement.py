@@ -56,6 +56,6 @@ for ax, (ds, title) in zip(axes, PANELS):
 axes[0].set_ylabel('NDCG@10', fontsize=8.5)
 fig.tight_layout(pad=0.4, w_pad=1.2)
 
-out = os.path.join(ROOT, 'figures', 'fig_placement.pdf')
+out = os.path.join(HERE, 'fig_placement.pdf')
 fig.savefig(out)
 print('wrote', out)

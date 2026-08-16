@@ -2,13 +2,9 @@
 import hashlib
 import json
 import os
-import sys
 
 import torch
 
-_SRC = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src')
-if _SRC not in sys.path:
-    sys.path.insert(0, _SRC)
 
 PROTOCOL_VERSION = 'v1.0'      # bump when src/protocol.py selection logic changes
 CACHE_DIR = os.path.join('cache', 'backbones')
@@ -49,7 +45,7 @@ def get_backbone(model, dataset, folder, seed, cfg, epochs, t_mode, device, dpat
         a = make_args(model, dataset, folder, seed, epochs, dict(cfg), t_mode=t_mode, **overrides)
         for k, v in _ASSUMED_CONSTANT.items():          # guard: constants must still be constant
             if k not in overrides and getattr(a, k, v) != v:
-                raise RuntimeError(f"backbone_cache: '{k}' is {getattr(a, k)!r}, expected {v!r}. It is "
+                raise RuntimeError(f"backbone_store: '{k}' is {getattr(a, k)!r}, expected {v!r}. It is "
                                    f"NOT in the cache key — pass it via overrides or add it to _key().")
         return a
 

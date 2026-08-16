@@ -51,6 +51,6 @@ for ax, (ds, v) in zip(axes, DATA.items()):
 axes[1].set_xlabel('NDCG@10 gap from the backbone (backbone = 0)', fontsize=8)
 fig.tight_layout(pad=0.4, w_pad=0.8)
 
-out = os.path.join(ROOT, 'figures', 'fig_poponly.pdf')
+out = os.path.join(HERE, 'fig_poponly.pdf')
 fig.savefig(out)
 print('wrote', out)

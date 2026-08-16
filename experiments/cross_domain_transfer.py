@@ -1,4 +1,4 @@
-"""CORRECTED cross-domain candidate-side test — uses TRUE pre-filter item dynamics (see true_dynamics.py)."""
+"""Cross-dataset transfer of the candidate side, using pre-filter item dynamics (item_demand_dynamics.py)."""
 import os, sys, argparse, copy
 from collections import defaultdict
 import numpy as np, torch
@@ -12,11 +12,11 @@ from data import get_data_loaders
 from evaluator import _get_valid_users
 from trainer import Trainer
 from utils import set_seed, get_device, get_model, setup_model
-from candidate_gauntlet import user_scores, metrics_from_ranking, build_rerank_data, rerank_scores, DAY
-from true_dynamics import (load_gold, load_item_features, TrueDynamics, true_causal_features,
+from candidate_ranking import user_scores, metrics_from_ranking, build_rerank_data, rerank_scores, DAY
+from item_demand_dynamics import (load_gold, load_item_features, TrueDynamics, true_causal_features,
                            load_exact_dynamics)
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__)))), 'baselines', 'preprec'))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), 'baselines', 'preprec'))
 from preprec_features import preprec_features_exact
 
 # Per-domain TUNED SASRec (val-selected, equal-budget staged search; see runs/tune_sasrec_*.log)
@@ -86,7 +86,7 @@ def causal_features_w(items, ts, ni, cutoff, w):
 
 def train_tuned_sasrec(dataset, folder, seed, dev, dpath, epochs=150, model_name='sasrec', **overrides):
     """Train with the per-domain TUNED config using the VERIFIED canonical protocol."""
-    from backbone_cache import get_backbone
+    from backbone_store import get_backbone
     if model_name == 'steer':
         cfg = dict(TUNED_STEER[dataset]); epochs = cfg.pop('_epochs')
         # t_mode is overridable so the temporal-FEATURE ablation (v1 RQ2) can drop one group at a time.

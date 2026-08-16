@@ -14,11 +14,11 @@ _DT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(_DT, 'src'))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from evaluator import _get_valid_users                                       # noqa: E402
-from candidate_gauntlet import metrics_from_ranking                          # noqa: E402
-from true_dynamics import load_gold, TrueDynamics                            # noqa: E402
+from candidate_ranking import metrics_from_ranking                          # noqa: E402
+from item_demand_dynamics import load_gold, TrueDynamics                            # noqa: E402
 from ramsh import multiscale_features, gate_matrix, fit_prior, apply_prior   # noqa: E402
 
-_SA = os.path.join(os.path.dirname(_DT), 'baselines', 'sasrec')
+_SA = os.path.join(_DT, 'baselines', 'sasrec')
 _CLASH = ('data', 'model', 'models', 'trainer', 'evaluator', 'config', 'utils')
 _saved = {n: sys.modules.pop(n) for n in list(sys.modules)
           if n in _CLASH or any(n.startswith(c + '.') for c in _CLASH)}

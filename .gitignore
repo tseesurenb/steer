@@ -6,5 +6,5 @@ runs/
 cache/
 *.pt
 *.npz
-figures/*.pdf
+experiments/*.pdf
 wandb/

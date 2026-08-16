@@ -20,6 +20,10 @@ class TemporalFeatureEncoder(nn.Module):
         self.use_n_users = 'n' in t_mode
         self.use_age = 'A' in t_mode
         self.use_count = 'C' in t_mode
+        # G = the gap since the USER's previous interaction, in log days. Every other feature here is
+        # ITEM-global (and thus expressible on the candidate side); G is per-user and per-position, the
+        # one temporal signal the candidate side cannot carry. Previously untested.
+        self.use_gap = 'G' in t_mode
 
         # Projections for log-linear features
         if self.use_n_users:
@@ -28,6 +32,8 @@ class TemporalFeatureEncoder(nn.Module):
             self.age_proj = nn.Linear(1, d_model)
         if self.use_count:
             self.count_proj = nn.Linear(1, d_model)
+        if self.use_gap:
+            self.gap_proj = nn.Linear(1, d_model)
 
         # Sinusoidal bands: wavelengths range-matched to the data span when t_span is given,
         # so every dimension varies over the range. angle = t / freqs, freqs = lam / (2*pi).
@@ -72,13 +78,15 @@ class TemporalFeatureEncoder(nn.Module):
             encodings['n'] = self.n_users_proj(self._log_encode(n_users))
         return encodings
 
-    def encode_dynamic(self, seq_age, seq_count, features='AC'):
+    def encode_dynamic(self, seq_age, seq_count, features='AC', seq_gap=None):
         """Encode dynamic features."""
         encodings = {}
         if 'A' in features and seq_age is not None:
             encodings['A'] = self.age_proj(self._log_encode(seq_age))
         if 'C' in features and seq_count is not None:
             encodings['C'] = self.count_proj(self._log_encode(seq_count))
+        if 'G' in features and seq_gap is not None:
+            encodings['G'] = self.gap_proj(self._log_encode(seq_gap))
 
         return encodings
 
@@ -109,7 +117,7 @@ class TemporalFeatureEncoder(nn.Module):
 class TemporalRouter(nn.Module):
     """Top-1 Router for temporal features to Q, K, V paths."""
 
-    FEATURE_NAMES = ['f', 'l', 'n', 'A', 'C', 'H', 'W', 'M', 'Y']
+    FEATURE_NAMES = ['f', 'l', 'n', 'A', 'C', 'G', 'H', 'W', 'M', 'Y']
 
     def __init__(self, d_model, features='flnAC', cyclic=''):
         super().__init__()
@@ -161,13 +169,17 @@ class TemporalRouter(nn.Module):
 class CrossAttentionSeparateKV(nn.Module):
     """Cross-attention with separate K and V embeddings (original SASRec architecture)."""
 
-    def __init__(self, d_model, num_heads, dropout=0.1):
+    def __init__(self, d_model, num_heads, dropout=0.1, iattn=False):
         super().__init__()
         assert d_model % num_heads == 0
 
         self.d_model = d_model
         self.num_heads = num_heads
         self.d_k = d_model // num_heads
+        self.iattn = iattn
+        if iattn:
+            # one learnable decay slope per head; softplus keeps the bias a decay, init ~0.54 days^-1
+            self.iattn_slope = nn.Parameter(torch.full((num_heads,), -4.0))
 
         self.W_Q = nn.Linear(d_model, d_model)
         self.W_K = nn.Linear(d_model, d_model)
@@ -184,7 +196,7 @@ class CrossAttentionSeparateKV(nn.Module):
             self._causal_mask_cache[key] = mask
         return self._causal_mask_cache[key]
 
-    def forward(self, q_emb, k_emb, v_emb, mask=None, causality=False):
+    def forward(self, q_emb, k_emb, v_emb, mask=None, causality=False, time_delta=None):
         batch_size, seq_len, _ = q_emb.shape
 
         Q = self.W_Q(q_emb).view(batch_size, seq_len, self.num_heads, self.d_k)
@@ -196,6 +208,12 @@ class CrossAttentionSeparateKV(nn.Module):
         V = V.transpose(1, 2)
 
         scores = torch.matmul(Q, K.transpose(-2, -1)) / math.sqrt(self.d_k)
+
+        if self.iattn and time_delta is not None:
+            # ALiBi-with-time: per-head learnable decay on the (already log-compressed) interval.
+            # softplus keeps it a decay; init -4 -> ~0.02, so training starts near vanilla attention.
+            slope = F.softplus(self.iattn_slope).view(1, -1, 1, 1)
+            scores = scores - slope * time_delta.unsqueeze(1)
 
         if mask is not None:
             mask_expanded = mask.unsqueeze(1).unsqueeze(2)
@@ -216,9 +234,9 @@ class CrossAttentionSeparateKV(nn.Module):
 class CrossAttentionBlockSeparateKV(nn.Module):
     """Cross-attention block with separate K and V (original SASRec architecture)."""
 
-    def __init__(self, d_model, num_heads, dropout=0.1):
+    def __init__(self, d_model, num_heads, dropout=0.1, iattn=False):
         super().__init__()
-        self.cross_attn = CrossAttentionSeparateKV(d_model, num_heads, dropout)
+        self.cross_attn = CrossAttentionSeparateKV(d_model, num_heads, dropout, iattn=iattn)
         # Original SASRec: 1x expansion with ReLU (not 4x with GELU)
         self.feed_forward = nn.Sequential(
             nn.Linear(d_model, d_model),
@@ -231,9 +249,9 @@ class CrossAttentionBlockSeparateKV(nn.Module):
         self.ln2 = nn.LayerNorm(d_model)
         self.dropout = nn.Dropout(dropout)
 
-    def forward(self, q_emb, k_emb, v_emb, mask=None, causality=False):
+    def forward(self, q_emb, k_emb, v_emb, mask=None, causality=False, time_delta=None):
         # Pre-norm on the query; K and V stay at the raw embedding scale
-        attn_out = self.cross_attn(self.ln1(q_emb), k_emb, v_emb, mask, causality)
+        attn_out = self.cross_attn(self.ln1(q_emb), k_emb, v_emb, mask, causality, time_delta=time_delta)
         q_emb = q_emb + self.dropout(attn_out)
 
         # Feed-forward with pre-norm
@@ -273,7 +291,7 @@ class STEER(BaseModel, BPRLossMixin):
 
         # Parse features
         self.static_features = ''.join([f for f in 'fln' if f in self.t_mode])
-        self.dynamic_features = ''.join([f for f in 'AC' if f in self.t_mode])
+        self.dynamic_features = ''.join([f for f in 'ACG' if f in self.t_mode])
 
         # Unified temporal encoder
         self.temporal_encoder = TemporalFeatureEncoder(
@@ -295,9 +313,21 @@ class STEER(BaseModel, BPRLossMixin):
         self.emb_scale = math.sqrt(self.d_model)
         self.emb_dropout = nn.Dropout(args.dropout)
 
+        # Interval-biased attention: subtract softplus(slope_h) * log1p(dt_ij/day) from every attention
+        # logit, per head. Time enters the MECHANISM rather than the tokens -- the one injection route
+        # the placement study never covered. Flag-gated so every existing checkpoint still loads:
+        # the slope parameters exist only when the flag is on (state_dict compatibility).
+        self.iattn = bool(getattr(args, 'iattn', False))
+
+        # Hours-scale G: on listening data typical gaps are hours, and the
+        # day-scale log crushes their variance. When set, seq_gap is log1p(HOURS) capped at this
+        # value instead of log1p(days) capped at 365. Passed via backbone-cache overrides, so each
+        # cap trains its own backbone. None keeps the published day-scale behaviour.
+        self.gap_hours_cap = getattr(args, 'gap_hours_cap', None)
+
         # Cross-attention blocks with separate K, V
         self.blocks = nn.ModuleList([
-            CrossAttentionBlockSeparateKV(self.d_model, args.heads, args.dropout)
+            CrossAttentionBlockSeparateKV(self.d_model, args.heads, args.dropout, iattn=self.iattn)
             for _ in range(args.blocks)
         ])
 
@@ -349,8 +379,28 @@ class STEER(BaseModel, BPRLossMixin):
         all_encodings.update(static_enc)
 
         # Dynamic features
+        seq_gap = None
+        time_delta = None
+        if ('G' in self.dynamic_features or self.iattn) and seq_age is not None:
+            # interaction time of each position; gap to the user's PREVIOUS interaction, in days.
+            # First valid position and pad positions get 0. clamp(min=0) guards unordered stamps.
+            t_int = t_first.float() + seq_age.float()
+            gap = torch.zeros_like(t_int)
+            gap[:, 1:] = (t_int[:, 1:] - t_int[:, :-1]).clamp(min=0.0)
+            valid = (seq != 0).float()
+            prev_valid = torch.zeros_like(valid)
+            prev_valid[:, 1:] = valid[:, :-1]
+            # cap at a year before the log: ML-1M-style outlier gaps otherwise dominate
+            if self.gap_hours_cap:
+                seq_gap = (gap * valid * prev_valid / 3600.0).clamp(max=float(self.gap_hours_cap))
+            else:
+                seq_gap = (gap * valid * prev_valid / 86400.0).clamp(max=365.0)
+            if self.iattn:
+                d_days = ((t_int.unsqueeze(2) - t_int.unsqueeze(1)) / 86400.0).clamp(min=0.0, max=365.0)
+                time_delta = torch.log1p(d_days)
+
         dynamic_enc = self.temporal_encoder.encode_dynamic(
-            seq_age, seq_count, self.dynamic_features
+            seq_age, seq_count, self.dynamic_features, seq_gap=seq_gap
         )
         all_encodings.update(dynamic_enc)
 
@@ -374,7 +424,7 @@ class STEER(BaseModel, BPRLossMixin):
 
         # K and V stay at the layer-0 embeddings; only the query stream deepens
         for block in self.blocks:
-            q_emb = block(q_emb, k_emb, v_emb, mask=mask, causality=True)
+            q_emb = block(q_emb, k_emb, v_emb, mask=mask, causality=True, time_delta=time_delta)
 
         return self.ln_final(q_emb)
 

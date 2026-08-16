@@ -15,9 +15,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'src'))
 
 from evaluator import _get_valid_users                                  # noqa: E402
 from utils import get_device                                            # noqa: E402
-from candidate_gauntlet import metrics_from_ranking                     # noqa: E402
-from true_dynamics import load_gold, TrueDynamics                       # noqa: E402
-from cross_domain_true import train_tuned_sasrec                        # noqa: E402
+from candidate_ranking import metrics_from_ranking                     # noqa: E402
+from item_demand_dynamics import load_gold, TrueDynamics                       # noqa: E402
+from cross_domain_transfer import train_tuned_sasrec                        # noqa: E402
 from ramsh import multiscale_features, eb_gate                          # noqa: E402
 from stages_fourway import build_item_times, FOLDER, WINDOW_GRID, TAU_EB_GRID  # noqa: E402
 

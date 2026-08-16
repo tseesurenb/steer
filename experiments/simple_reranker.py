@@ -13,9 +13,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from evaluator import _get_valid_users                                       # noqa: E402
 from utils import get_device                                                 # noqa: E402
-from candidate_gauntlet import user_scores, metrics_from_ranking             # noqa: E402
-from true_dynamics import load_gold, TrueDynamics                            # noqa: E402
-from cross_domain_true import train_tuned_sasrec                             # noqa: E402
+from candidate_ranking import user_scores, metrics_from_ranking             # noqa: E402
+from item_demand_dynamics import load_gold, TrueDynamics                            # noqa: E402
+from cross_domain_transfer import train_tuned_sasrec                             # noqa: E402
 from ramsh import multiscale_features, gate_matrix, fit_prior, apply_prior   # noqa: E402
 
 FOLDER = {'30m': '30m', 'beauty': 'aws-beauty', 'health': 'aws-health', 'ml-1m': 'ml-1m'}

@@ -75,6 +75,6 @@ for sp in ('top', 'right'):
     ax.spines[sp].set_visible(False)
 fig.tight_layout(pad=0.4)
 
-out = os.path.join(ROOT, 'figures', 'fig1_two_clocks_data.pdf')
+out = os.path.join(HERE, 'fig1_two_clocks_data.pdf')
 fig.savefig(out)
 print('wrote', out)

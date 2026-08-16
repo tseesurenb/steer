@@ -1,4 +1,4 @@
-"""Table 3 for the v2 paper: HR@10/@20 and NDCG@10/@20, 5 seeds, in v1's exact format + significance."""
+"""Main results table: HR@{10,20} and NDCG@{10,20} for the backbone and full-system arms."""
 import argparse
 import json
 import os
@@ -12,12 +12,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from evaluator import _get_valid_users
 from utils import get_device
-from candidate_gauntlet import user_scores, metrics_from_ranking
-from true_dynamics import load_gold, TrueDynamics
+from candidate_ranking import user_scores, metrics_from_ranking
+from item_demand_dynamics import load_gold, TrueDynamics
 from ramsh import multiscale_features, gate_matrix, fit_prior, apply_prior
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__)))), 'baselines', 'preprec'))
-from cross_domain_true import train_tuned_sasrec
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), 'baselines', 'preprec'))
+from cross_domain_transfer import train_tuned_sasrec
 
 FOLDER = {'ml-1m': 'ml-1m', '30m': '30m', 'beauty': 'aws-beauty', 'health': 'aws-health',
           'steam': 'steam', 'steam20': 'steam20'}
@@ -70,7 +70,7 @@ def main():
     a = ap.parse_args()
 
     if a.steer_cfg:
-        import cross_domain_true as _cdt
+        import cross_domain_transfer as _cdt
         patch = json.loads(a.steer_cfg)
         before = dict(_cdt.TUNED_STEER[a.dataset])
         _cdt.TUNED_STEER[a.dataset] = {**before, **patch}

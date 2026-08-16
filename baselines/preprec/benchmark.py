@@ -40,8 +40,8 @@ def set_seed(seed):
 import numpy as _np
 import torch.nn as _nn
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(
-    os.path.dirname(os.path.abspath(__file__)))), 'scripts'))
-from true_dynamics import load_gold as _load_gold, TrueDynamics as _TrueDyn
+    os.path.dirname(os.path.abspath(__file__)))), 'src'))
+from item_demand_dynamics import load_gold as _load_gold, TrueDynamics as _TrueDyn
 from preprec_features import preprec_plus_static as _pp
 
 
