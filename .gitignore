@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.DS_Store
+data/
+runs/
+cache/
+*.pt
+*.npz
+figures/*.pdf
+wandb/
