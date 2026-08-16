@@ -5,9 +5,7 @@ import numpy as np
 import math
 
 class DNN(nn.Module):
-    """
-    A deep neural network for the reverse diffusion preocess.
-    """
+    """A deep neural network for the reverse diffusion preocess."""
     def __init__(self, in_dims, out_dims, emb_size, time_type="cat", norm=False, dropout=0.5):
         super(DNN, self).__init__()
         self.in_dims = in_dims
@@ -83,15 +81,7 @@ class DNN(nn.Module):
 
 
 def timestep_embedding(timesteps, dim, max_period=10000):
-    """
-    Create sinusoidal timestep embeddings.
-
-    :param timesteps: a 1-D Tensor of N indices, one per batch element.
-                      These may be fractional.
-    :param dim: the dimension of the output.
-    :param max_period: controls the minimum frequency of the embeddings.
-    :return: an [N x dim] Tensor of positional embeddings.
-    """
+    """Create sinusoidal timestep embeddings."""
 
     half = dim // 2
     freqs = torch.exp(

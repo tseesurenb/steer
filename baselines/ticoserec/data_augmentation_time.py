@@ -24,14 +24,7 @@ def get_time_diffs(time_sequence):
 
 
 class CombinatorialEnumerate(object):
-    """Given M type of augmentations, and a original sequence, successively call \
-    the augmentation 2*C(M, 2) times can generate total C(M, 2) augmentaion pairs. 
-    In another word, the augmentation method pattern will repeat after every 2*C(M, 2) calls.
-    
-    For example, M = 3, the argumentation methods to be called are in following order: 
-    a1, a2, a1, a3, a2, a3. Which formed three pair-wise augmentations:
-    (a1, a2), (a1, a3), (a2, a3) for multi-view contrastive learning.
-    """
+    """Given M type of augmentations, and a original sequence, successively call     the augmentation 2*C(M, 2) times can generate total C(M, 2) augmentaion pairs."""
 
     def __init__(self, args, similarity_model):
         self.data_augmentation_methods = [Crop(args.crop_mode, args.crop_rate), Mask(args.mask_mode, args.mask_rate),
@@ -132,12 +125,7 @@ def _ensmeble_sim_models(top_k_one, top_k_two):
 
 
 class Insert(object):
-    """
-    Insert similar items every time call.
-    Priority is given to places with large time intervals.
-    maximum: Insert at larger time intervals
-    minimum: Insert at smaller time intervals
-    """
+    """Insert similar items every time call."""
 
     def __init__(self, item_similarity_model, mode, insert_rate=0.4, max_insert_num_per_pos=1):
         if type(item_similarity_model) is list:
@@ -188,11 +176,7 @@ class Insert(object):
 
 
 class Substitute(object):
-    """
-    Substitute with similar items
-    maximum: Substitute items with larger time interval
-    minimum: Substitute items with smaller time interval
-    """
+    """Substitute with similar items"""
 
     def __init__(self, item_similarity_model, mode, substitute_rate=0.1):
         if type(item_similarity_model) is list:
@@ -234,10 +218,7 @@ class Substitute(object):
 
 
 class Crop(object):
-    """
-    maximum: Crop subsequences with the maximum time interval variance
-    minimum: Crop subsequences with the minimum time interval variance
-    """
+    """maximum: Crop subsequences with the maximum time interval variance"""
 
     def __init__(self, mode, tao=0.2):
         self.tao = tao
@@ -276,11 +257,7 @@ class Crop(object):
 
 
 class Mask(object):
-    """
-    Randomly mask k items given a sequence
-    maximum: Mask items with larger time interval
-    minimum: Mask items with smaller time interval
-    """
+    """Randomly mask k items given a sequence"""
 
     def __init__(self, mode, gamma=0.7):
         self.gamma = gamma
@@ -313,11 +290,7 @@ class Mask(object):
 
 
 class Reorder(object):
-    """
-    Randomly shuffle a continuous sub-sequence
-    maximum: Reorder subsequences with the maximum time interval variance
-    minimum: Reorder subsequences with the minimum variance of time interval
-    """
+    """Randomly shuffle a continuous sub-sequence"""
 
     def __init__(self, mode, beta=0.2):
         self.beta = beta

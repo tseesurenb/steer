@@ -30,16 +30,7 @@ from collections import defaultdict
 
 
 def load_item_features(path):
-    """Load pre-computed item features.
-
-    File format:
-        Line 1: T_min T_max T_cutoff
-        Line 2+: ItemID FirstTimestamp LastTimestamp NumInteractions
-
-    Returns:
-        header: (t_min, t_max, t_cutoff)
-        item_features: dict original_item_id -> (first_ts, last_ts, num_interactions)
-    """
+    """Load pre-computed item features."""
     item_features = {}
     with open(path, 'r') as f:
         # Parse header line

@@ -171,8 +171,7 @@ def main():
         print(" | ".join(row), flush=True)
 
     def ci95(v):
-        """Mean and half-width of a 95% interval across seeds (t is close enough to 2 here; we
-        report the interval so the reader can see the spread, not to run a test on it)."""
+        """Mean and half-width of a 95% interval across seeds (t is close enough to 2 here; we"""
         v = np.asarray(v, dtype=float)
         return v.mean(), 1.96 * v.std(ddof=1) / np.sqrt(len(v)) if len(v) > 1 else 0.0
 

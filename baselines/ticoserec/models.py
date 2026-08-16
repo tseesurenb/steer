@@ -15,14 +15,7 @@ from modules import TransformerEncoder, get_attention_mask
 
 
 class SASRec(nn.Module):
-    r"""
-    SASRec is the first sequential recommender based on self-attentive mechanism.
-
-    NOTE:
-        In the author's implementation, the Point-Wise Feed-Forward Network (PFFN) is implemented
-        by CNN with 1x1 kernel. In this implementation, we follows the original BERT implementation
-        using Fully Connected Layer to implement the PFFN.
-    """
+    """SASRec is the first sequential recommender based on self-attentive mechanism."""
 
     def __init__(self, args):
         super(SASRec, self).__init__()
@@ -159,11 +152,7 @@ class OfflineItemSimilarity:
         return max_score, min_score
 
     def _convert_data_to_dict(self, data):
-        """
-        split the data set
-        testdata is a test data set
-        traindata is a train set
-        """
+        """split the data set"""
         train_data_dict = {}
         for user, item, record in data:
             train_data_dict.setdefault(user, {})
@@ -176,9 +165,7 @@ class OfflineItemSimilarity:
             pickle.dump(dict_data, write_file)
 
     def _load_train_data(self, data_file=None):
-        """
-        read the data from the data file which is a data set
-        """
+        """read the data from the data file which is a data set"""
         train_data = []
         train_data_list = []
         train_data_set_list = []
@@ -193,9 +180,7 @@ class OfflineItemSimilarity:
         return train_data_list, set(train_data_set_list), self._convert_data_to_dict(train_data)
 
     def _generate_item_similarity(self, train=None, save_path='./'):
-        """
-        calculate co-rated users between items
-        """
+        """calculate co-rated users between items"""
         print("getting item similarity...")
         train = train or self.train_data_dict
         C = dict()

@@ -25,20 +25,7 @@ def _align(pu_a, pu_b, metric):
 
 
 def paired_bootstrap(pu_a, pu_b, metric='ndcg@10', n_boot=10000, alpha=0.05, seed=42):
-    """Paired bootstrap over users on the difference (A - B) of `metric`.
-
-    Args:
-        pu_a, pu_b: per-user dicts from evaluate(per_user=True) for models A and B.
-        metric: e.g. 'ndcg@10', 'hr@10'.
-        n_boot: bootstrap resamples.
-        alpha: 1 - confidence (0.05 -> 95% CI).
-        seed: RNG seed for reproducibility.
-
-    Returns dict:
-        mean_a, mean_b, mean_diff, rel_improve (%), ci (low, high),
-        p_boot (two-sided bootstrap p), significant (CI excludes 0), n_users,
-        wilcoxon_p (or None if scipy unavailable).
-    """
+    """Paired bootstrap over users on the difference (A - B) of `metric`."""
     a, b, common = _align(pu_a, pu_b, metric)
     d = a - b
     n = len(d)
@@ -83,10 +70,7 @@ def paired_bootstrap(pu_a, pu_b, metric='ndcg@10', n_boot=10000, alpha=0.05, see
 
 
 def holm_correction(pvals, alpha=0.05):
-    """Holm-Bonferroni: return boolean array of which hypotheses are rejected.
-
-    Use across the set of primary comparisons (e.g. one per dataset) to control FWER.
-    """
+    """Holm-Bonferroni: return boolean array of which hypotheses are rejected."""
     pvals = np.asarray(pvals, dtype=np.float64)
     m = len(pvals)
     order = np.argsort(pvals)

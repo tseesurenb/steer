@@ -225,14 +225,7 @@ MODEL_ARGS = {
 
 
 def get_config(model_name):
-    """Get config for a specific model.
-
-    Args:
-        model_name: Model name (sasrec, caser, gru4rec, etc.)
-
-    Returns:
-        Parsed arguments namespace
-    """
+    """Get config for a specific model."""
     model_name = model_name.lower()
     if model_name not in MODEL_ARGS:
         raise ValueError(f"Unknown model: {model_name}. Available: {list(MODEL_ARGS.keys())}")

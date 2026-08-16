@@ -17,11 +17,7 @@ class Edge:
 
 
 class TITG:
-    """Temporal Item Transition Graph.
-
-    Builds a graph where edges represent item transitions within user sequences.
-    Each edge stores temporal information (t1, t2) for the transition.
-    """
+    """Temporal Item Transition Graph."""
 
     def __init__(self, edges: List[Edge], adj: Dict[int, List[int]]):
         self.edges = edges
@@ -30,16 +26,7 @@ class TITG:
     @classmethod
     def build(cls, user_train: Dict[int, List[int]], user_train_ts: Dict[int, List[int]],
               max_step: int = 4) -> 'TITG':
-        """Build TITG from training data.
-
-        Args:
-            user_train: Dict mapping user_id to list of item_ids
-            user_train_ts: Dict mapping user_id to list of timestamps
-            max_step: Maximum step size for transitions (default: 4)
-
-        Returns:
-            TITG instance
-        """
+        """Build TITG from training data."""
         edges: List[Edge] = []
         adj: Dict[int, List[int]] = {}
 
@@ -68,17 +55,7 @@ class TITG:
         num_neighbors: int = 20,
         rng: random.Random = None,
     ) -> Tuple[List[int], List[Edge]]:
-        """Sample a subgraph centered on sequence items.
-
-        Args:
-            seq_items: List of item IDs in the sequence
-            num_layers: Number of GNN layers (hops)
-            num_neighbors: Number of neighbors to sample per node
-            rng: Random number generator
-
-        Returns:
-            Tuple of (node_list, edges)
-        """
+        """Sample a subgraph centered on sequence items."""
         if rng is None:
             rng = random.Random()
 
@@ -108,16 +85,7 @@ class TITG:
 
 
 def subgraph_to_tensors(node_list: List[int], edges: List[Edge], device: torch.device) -> Dict:
-    """Convert subgraph to tensor format.
-
-    Args:
-        node_list: List of node IDs in subgraph
-        edges: List of edges in subgraph
-        device: Target device
-
-    Returns:
-        Dict with tensors: node_list, src_idx, dst_idx, user_idx, t1, t2, node_id_map
-    """
+    """Convert subgraph to tensor format."""
     node_id_map = {nid: i for i, nid in enumerate(node_list)}
     src_idx = []
     dst_idx = []
@@ -154,16 +122,7 @@ def subgraph_to_tensors(node_list: List[int], edges: List[Edge], device: torch.d
 
 
 def disturb_timestamps(t1: torch.Tensor, t2: torch.Tensor, p: float, sigma: float):
-    """Add Gaussian noise to timestamps for DGCL.
-
-    Args:
-        t1, t2: Timestamp tensors
-        p: Probability of adding noise to each timestamp
-        sigma: Standard deviation of Gaussian noise
-
-    Returns:
-        Perturbed timestamp tensors
-    """
+    """Add Gaussian noise to timestamps for DGCL."""
     if p <= 0:
         return t1, t2
     noise_mask1 = torch.rand_like(t1).le(p)

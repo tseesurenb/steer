@@ -31,16 +31,7 @@ WEIGHT = 0.5                # their --weight: decay per PERIOD (not per day)
 
 def preprec_features(item_times, alpha, ni, cutoff,
                      coarse_days=COARSE_DAYS, fine_days=FINE_DAYS, weight=WEIGHT):
-    """[ni+1, 2] causal PrepRec-style features at `cutoff`: percentile-ranked coarse & fine popularity.
-
-    Args:
-        item_times: {item_id: sorted np.array of event timestamps}
-        alpha:      per-item thinning factor (TRUE-demand scaling; see scripts/true_dynamics.py)
-        ni:         number of items
-        cutoff:     scoring time; only events with t < cutoff are used (strictly causal, as in PrepRec)
-
-    Returns [ni+1, 2] = [coarse_percentile, fine_percentile], each in [0, 100]; 0 for unseen items.
-    """
+    """[ni+1, 2] causal PrepRec-style features at `cutoff`: percentile-ranked coarse & fine popularity."""
     coarse = np.zeros(ni + 1)
     fine = np.zeros(ni + 1)
     seen = np.zeros(ni + 1, dtype=bool)
@@ -74,18 +65,7 @@ def preprec_features(item_times, alpha, ni, cutoff,
 
 def preprec_features_exact(dyn, ni, cutoff,
                            coarse_days=COARSE_DAYS, fine_days=FINE_DAYS, weight=WEIGHT):
-    """PrepRec features computed from the SAME true daily demand our method uses (parity of information).
-
-    WHY THIS EXISTS: fairness requires that the popularity-dynamics baseline see exactly
-    the data we see. Feeding PrepRec the thinned observed stream while our method reads
-    `true_dynamics.npz` would handicap it and invalidate the comparison. Here both read the side-channel,
-    so the ONLY thing that differs is the feature design:
-
-        PrepRec : 2 scales (~30.5d, ~5.9d), decay per PERIOD, PERCENTILE-RANK encoded
-        ours    : 4 scales (7/30/90/365d), decay per DAY, log1p of the ABSOLUTE decayed count
-
-    Strictly causal: only day bins strictly before `cutoff` contribute (dyn.decayed enforces this).
-    """
+    """PrepRec features computed from the SAME true daily demand our method uses (parity of information)."""
     from scipy.stats import rankdata as _rank
     d0 = dyn._day_of(cutoff)
     m = dyn.day < d0
@@ -111,12 +91,7 @@ def preprec_features_exact(dyn, ni, cutoff,
 
 
 def preprec_plus_static(item_times, alpha, ni, cutoff):
-    """PrepRec percentiles + log lifetime popularity (a fairer, slightly stronger variant).
-
-    Our own leave-one-out ablation found lifetime popularity carries part of the signal (Δ+0.0017 on 30m),
-    and PrepRec's percentiles are purely relative. Including it avoids handicapping the baseline through an
-    omission we already know matters — i.e. this is the *strong* version of the baseline, per TRAIN_EVAL §7.
-    """
+    """PrepRec percentiles + log lifetime popularity (a fairer, slightly stronger variant)."""
     F, names = preprec_features(item_times, alpha, ni, cutoff)
     static = np.zeros((ni + 1, 1))
     for j in range(1, ni + 1):

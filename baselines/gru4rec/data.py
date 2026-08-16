@@ -27,11 +27,7 @@ def load_data(data_path):
 
 
 def temporal_split(user_items, user_ts, train_ratio, val_ratio):
-    """Split data by temporal cutoff into train/val/test.
-
-    Two cutoffs divide the global time range based on train/val/test ratios.
-    This MUST match the split logic across all baselines for fair comparison.
-    """
+    """Split data by temporal cutoff into train/val/test."""
     all_ts = [ts for ts_list in user_ts.values() for ts in ts_list]
     if not all_ts:
         raise ValueError("No timestamp data found")

@@ -39,11 +39,7 @@ def load_data(fname):
 
 
 def _load_item_features_file(item_features_path, num_items):
-    """Load item features from pre-computed file.
-
-    File format: ItemID t_first t_last n_users
-    Generated during preprocessing from ALL data before user filtering.
-    """
+    """Load item features from pre-computed file."""
     t_first = torch.zeros(num_items + 1, dtype=torch.float32)
     t_last = torch.zeros(num_items + 1, dtype=torch.float32)
     n_users = torch.zeros(num_items + 1, dtype=torch.float32)
@@ -85,11 +81,7 @@ def _load_item_features_file(item_features_path, num_items):
 
 
 def get_item_features(data_path, num_items):
-    """Load item features from pre-computed file.
-
-    ALL datasets require item_features.txt generated during preprocessing.
-    Item features must be computed BEFORE user filtering to reflect true item dynamics.
-    """
+    """Load item features from pre-computed file."""
     dataset_dir = os.path.dirname(data_path)
     item_features_path = os.path.join(dataset_dir, 'item_features.txt')
 
@@ -175,10 +167,7 @@ class SeqDataset(Dataset):
 
 
 def temporal_split(user_items, user_ts, user_count, user_age, train_ratio, val_ratio):
-    """Split data by temporal cutoff into train/val/test.
-
-    Two cutoffs divide the global time range based on train/val/test ratios.
-    """
+    """Split data by temporal cutoff into train/val/test."""
     all_ts = [ts for ts_list in user_ts.values() for ts in ts_list]
     if not all_ts:
         raise ValueError("No timestamp data found")

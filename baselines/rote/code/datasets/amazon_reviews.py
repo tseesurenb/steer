@@ -115,12 +115,7 @@ class AbstractDataset:
 
 
 class AmazonReviews2014Time(AbstractDataset):
-    """
-    A class representing the Amazon Reviews 2014 dataset.
-
-    Args:
-        config (dict): A dictionary containing the configuration parameters for the dataset.
-    """
+    """A class representing the Amazon Reviews 2014 dataset."""
 
     def __init__(self, config: dict):
         super().__init__(config)

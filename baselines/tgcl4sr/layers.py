@@ -39,11 +39,7 @@ class HarmonicEncoder(nn.Module):
 
 
 class TiTConvLayer(nn.Module):
-    """Time-aware Item Transition Convolution Layer.
-
-    Performs attention-based message passing on the TITG graph
-    with temporal information incorporated into attention computation.
-    """
+    """Time-aware Item Transition Convolution Layer."""
 
     def __init__(self, embed_dim: int, num_heads: int, dropout: float = 0.0):
         super().__init__()

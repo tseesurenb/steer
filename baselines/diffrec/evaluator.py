@@ -79,22 +79,7 @@ def _mask_train_items_batched(scores, batch_users, user_train, num_items, device
 
 
 def evaluate(model, diffusion, dataset_info, args, device, user_eval=None, batch_size=256):
-    """Evaluate DiffRec model on validation or test set.
-
-    DiffRec predicts scores for all items, masks history, ranks top-k.
-
-    Args:
-        model: Trained DNN model
-        diffusion: GaussianDiffusion instance
-        dataset_info: Dict with user_train, user_val, user_test, num_items, train_matrix
-        args: Config arguments
-        device: Device to use
-        user_eval: Dict of user -> items to evaluate (default: user_val)
-        batch_size: Batch size for evaluation
-
-    Returns:
-        Dict with HR@k, NDCG@k, Recall@k for k in [5, 10, 20]
-    """
+    """Evaluate DiffRec model on validation or test set."""
     model.eval()
 
     if user_eval is None:

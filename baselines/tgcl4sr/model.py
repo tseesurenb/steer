@@ -12,13 +12,7 @@ from graph import TITG, subgraph_to_tensors, disturb_timestamps
 
 
 class TGCL4SR(nn.Module):
-    """TGCL4SR model.
-
-    Combines:
-    - TITG (Temporal Item Transition Graph) for item representations
-    - Temporal sequence encoder for sequence representations
-    - Contrastive learning for self-supervised training
-    """
+    """TGCL4SR model."""
 
     def __init__(self, num_items: int, num_users: int, args):
         super().__init__()

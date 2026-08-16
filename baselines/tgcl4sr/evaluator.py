@@ -63,19 +63,7 @@ def _aggregate_metrics(hit_counts, dcg_scores, idcg_scores, test_lengths):
 
 
 def evaluate(model, dataset_info, args, device, user_eval=None, batch_size=256):
-    """Evaluate model on validation or test set (batched).
-
-    Args:
-        model: Trained TGCL4SR model
-        dataset_info: Dict with user_train, user_train_ts, user_val, user_test, num_items
-        args: Config arguments
-        device: Device to use
-        user_eval: Dict of user -> items to evaluate (default: user_val)
-        batch_size: Batch size for evaluation
-
-    Returns:
-        Dict with HR@k, NDCG@k, Recall@k for k in [5, 10, 20]
-    """
+    """Evaluate model on validation or test set (batched)."""
     model.eval()
 
     if user_eval is None:

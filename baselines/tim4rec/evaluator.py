@@ -16,20 +16,7 @@ def _get_idcg(n, k):
 
 
 def evaluate(model, dataset_info, args, device, user_eval=None, max_users=10000, batch_size=256):
-    """Evaluate model on validation or test set with batched inference.
-
-    Args:
-        model: TiM4Rec model
-        dataset_info: dict with user_train, user_val, user_test, etc.
-        args: arguments
-        device: torch device
-        user_eval: dict of user -> items to evaluate (default: user_val)
-        max_users: max users to evaluate (for efficiency)
-        batch_size: batch size for evaluation
-
-    Returns:
-        dict with metrics
-    """
+    """Evaluate model on validation or test set with batched inference."""
     model.eval()
 
     if user_eval is None:

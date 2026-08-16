@@ -22,10 +22,7 @@ from .base import BaseModel, BPRLossMixin
 
 
 class TemporalFeatureEncoder(nn.Module):
-    """Unified encoder for all temporal features.
-
-    Encodes each feature independently, then router decides Q/K/V distribution.
-    """
+    """Unified encoder for all temporal features."""
 
     def __init__(self, d_model, t_mode='lnAC', tau=86400.0, base=10000, t_span=None):
         super().__init__()
@@ -80,15 +77,7 @@ class TemporalFeatureEncoder(nn.Module):
         return torch.cat([angles.sin(), angles.cos()], dim=-1)
 
     def encode_static(self, t_first, t_last, n_users, features='fln'):
-        """Encode static features.
-
-        Args:
-            t_first, t_last, n_users: [...] tensors
-            features: which features to encode (string of 'fln')
-
-        Returns:
-            dict of feature_name -> [..., d_model] encoded tensors
-        """
+        """Encode static features."""
         encodings = {}
         if 'f' in features:
             encodings['f'] = self._sinusoidal(t_first.float())
@@ -99,15 +88,7 @@ class TemporalFeatureEncoder(nn.Module):
         return encodings
 
     def encode_dynamic(self, seq_age, seq_count, features='AC'):
-        """Encode dynamic features.
-
-        Args:
-            seq_age, seq_count: [batch, seq_len] tensors
-            features: which features to encode (string of 'AC')
-
-        Returns:
-            dict of feature_name -> [batch, seq_len, d_model] encoded tensors
-        """
+        """Encode dynamic features."""
         encodings = {}
         if 'A' in features and seq_age is not None:
             encodings['A'] = self.age_proj(self._log_encode(seq_age))
@@ -117,15 +98,7 @@ class TemporalFeatureEncoder(nn.Module):
         return encodings
 
     def encode_cyclic(self, t, features=''):
-        """Encode cyclic calendar features.
-
-        Args:
-            t: [...] timestamps in seconds
-            features: which features to encode (string of 'HWMY')
-
-        Returns:
-            dict of feature_name -> [..., d_model] encoded tensors
-        """
+        """Encode cyclic calendar features."""
         encodings = {}
         if not features or t is None:
             return encodings
@@ -149,11 +122,7 @@ class TemporalFeatureEncoder(nn.Module):
 
 
 class TemporalRouter(nn.Module):
-    """Top-1 Router for temporal features to Q, K, V paths.
-
-    Each feature learns to route to exactly one of Q, K, or V using hard routing
-    with straight-through estimator for gradient flow.
-    """
+    """Top-1 Router for temporal features to Q, K, V paths."""
 
     FEATURE_NAMES = ['f', 'l', 'n', 'A', 'C', 'H', 'W', 'M', 'Y']
 
@@ -183,14 +152,7 @@ class TemporalRouter(nn.Module):
         return weights
 
     def route_features(self, encodings):
-        """Route encoded features to Q, K, V paths.
-
-        Args:
-            encodings: dict of feature_name -> [..., d_model] tensors
-
-        Returns:
-            q_emb, k_emb, v_emb: [..., d_model] tensors
-        """
+        """Route encoded features to Q, K, V paths."""
         weights = self.get_routing_weights()
 
         # Initialize outputs
@@ -242,14 +204,7 @@ class CrossAttentionSeparateKV(nn.Module):
         return self._causal_mask_cache[key]
 
     def forward(self, q_emb, k_emb, v_emb, mask=None, causality=False):
-        """
-        Args:
-            q_emb: [batch, seq_len, d_model] - query embeddings
-            k_emb: [batch, seq_len, d_model] - key embeddings (separate from V)
-            v_emb: [batch, seq_len, d_model] - value embeddings (separate from K)
-            mask: [batch, seq_len] padding mask
-            causality: whether to apply causal masking
-        """
+        """Args:"""
         batch_size, seq_len, _ = q_emb.shape
 
         Q = self.W_Q(q_emb).view(batch_size, seq_len, self.num_heads, self.d_k)
@@ -324,11 +279,7 @@ class CrossAttentionBlockSeparateKV(nn.Module):
 
 
 class STEER(BaseModel, BPRLossMixin):
-    """STEER backbone.
-
-    All temporal features are encoded, then each is assigned to one of the
-    Q, K, V attention paths by a learned hard assignment.
-    """
+    """STEER backbone."""
 
     def __init__(self, num_items, args):
         super().__init__(num_items, args)
@@ -403,13 +354,7 @@ class STEER(BaseModel, BPRLossMixin):
         return self.item_emb.weight
 
     def forward(self, seq, seq_count=None, seq_age=None):
-        """Forward pass through STEER.
-
-        Args:
-            seq: [batch, seq_len] item sequence
-            seq_count: [batch, seq_len] cumulative count (Dynamic C)
-            seq_age: [batch, seq_len] item age at interaction (Dynamic A)
-        """
+        """Forward pass through STEER."""
         batch_size, seq_len = seq.shape
         mask = (seq != 0).float()
 

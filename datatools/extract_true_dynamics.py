@@ -56,11 +56,7 @@ DAY = 86400
 
 
 def rebuild_item_map(silver_path):
-    """gold item id <- original ASIN, replaying to_gold.py's assignment order exactly.
-
-    to_gold.py: loads silver, sorts by timestamp (Python's sort is STABLE, so ties keep file order),
-    then walks the sorted rows assigning `len(item_map) + 1` on first sight.
-    """
+    """gold item id <- original ASIN, replaying to_gold.py's assignment order exactly."""
     rows = []
     with open(silver_path) as f:
         for line in f:

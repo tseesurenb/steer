@@ -161,12 +161,7 @@ class TiSSD(nn.Module):
         self.out_proj = nn.Linear(self.d_inner, self.d_model, bias=bias)
 
     def forward(self, u, time_diff=None):
-        """
-
-        :param u: [batch_size, seq_len, d_model]
-        :param time_diff: [batch_size, seq_len]
-        :return:
-        """
+        """:param u: [batch_size, seq_len, d_model]"""
         assert self.is_time is not True or time_diff is not None, 'When is_time is True, time_diff cannot be None!'
         z_x_B_C_dt = self.in_proj(u)
         # If the model is loaded in fp16, without the .float() here, A might be -inf

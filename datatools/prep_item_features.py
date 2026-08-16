@@ -47,13 +47,7 @@ def temporal_split_cutoff(data, split_ratio):
 
 
 def compute_item_features(data, cutoff):
-    """Compute item features from training data (before cutoff).
-
-    Returns:
-        features: dict item_id -> (first_ts, last_ts, num_users)
-        t_min: minimum timestamp in training data
-        t_max: maximum timestamp in training data (before cutoff)
-    """
+    """Compute item features from training data (before cutoff)."""
     item_timestamps = defaultdict(list)
     item_users = defaultdict(set)
     train_timestamps = []

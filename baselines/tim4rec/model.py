@@ -12,10 +12,7 @@ from ssd import TiSSD
 
 
 class TiM4Rec(nn.Module):
-    """TiM4Rec: Time-aware Mamba for Sequential Recommendation.
-
-    Y = N * FFN(TiSSD(X, T))
-    """
+    """TiM4Rec: Time-aware Mamba for Sequential Recommendation."""
 
     def __init__(self, num_items, args):
         super().__init__()
@@ -92,13 +89,7 @@ class TiM4Rec(nn.Module):
             module.bias.data.zero_()
 
     def calculate_time_diff(self, time_stamp):
-        """Calculate the interaction time difference.
-
-        Args:
-            time_stamp: [batch_size, seq_len]
-        Returns:
-            [batch_size, n_heads, seq_len]
-        """
+        """Calculate the interaction time difference."""
         batch_size = time_stamp.shape[0]
         # [batch_size, seq_len - 1]
         time_diff = time_stamp[:, 1:] - time_stamp[:, :-1]
@@ -114,15 +105,7 @@ class TiM4Rec(nn.Module):
         return time_diff
 
     def forward(self, item_seq, item_seq_len, time_stamp):
-        """Forward pass.
-
-        Args:
-            item_seq: [batch_size, seq_len]
-            item_seq_len: [batch_size]
-            time_stamp: [batch_size, seq_len]
-        Returns:
-            seq_output: [batch_size, hidden_size]
-        """
+        """Forward pass."""
         item_emb = self.item_embedding(item_seq)
         item_emb = self.dropout(item_emb)
         item_emb = self.in_layer_norm(item_emb)
@@ -146,14 +129,7 @@ class TiM4Rec(nn.Module):
         return output_tensor.squeeze(1)
 
     def compute_loss(self, batch, device):
-        """Compute training loss.
-
-        Args:
-            batch: dict with item_seq, item_seq_len, timestamp_list, target
-            device: torch device
-        Returns:
-            loss: scalar tensor
-        """
+        """Compute training loss."""
         item_seq = batch['item_seq'].to(device)
         item_seq_len = batch['item_seq_len'].to(device)
         time_stamp = batch['timestamp_list'].to(device)
@@ -169,16 +145,7 @@ class TiM4Rec(nn.Module):
         return loss
 
     def predict(self, item_seq, item_seq_len, time_stamp, item_indices=None):
-        """Predict scores for items.
-
-        Args:
-            item_seq: [batch_size, seq_len]
-            item_seq_len: [batch_size]
-            time_stamp: [batch_size, seq_len]
-            item_indices: [batch_size, num_candidates] or None for all items
-        Returns:
-            scores: [batch_size, num_candidates] or [batch_size, num_items+1]
-        """
+        """Predict scores for items."""
         seq_output = self.forward(item_seq, item_seq_len, time_stamp)
 
         if item_indices is None:

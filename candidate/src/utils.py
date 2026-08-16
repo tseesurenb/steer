@@ -54,11 +54,7 @@ class Logger:
 
 
 def get_log_filename(args):
-    """Generate run name for logging.
-
-    Returns: (dataset, filename) tuple where filename starts with timestamp.
-    Model name is excluded since it's in the directory path.
-    """
+    """Generate run name for logging."""
     # Timestamp first for easy sorting
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
 
@@ -87,10 +83,7 @@ def get_log_filename(args):
 
 
 def setup_logging(args):
-    """Setup logging to file and console. Returns log path.
-
-    Logs are saved to: runs/{model}/{dataset}/{timestamp}_....log
-    """
+    """Setup logging to file and console. Returns log path."""
     dataset, run_name = get_log_filename(args)
     log_path = os.path.join('runs', args.model, dataset, f'{run_name}.log')
     logger = Logger(log_path)

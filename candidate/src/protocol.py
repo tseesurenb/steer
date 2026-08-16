@@ -36,20 +36,7 @@ from data import get_data_loaders
 
 
 def train_select(args, device, data_path=None, verbose=True, return_val=False):
-    """Train a model and return it with the BEST-VALIDATION checkpoint restored.
-
-    This is byte-for-byte the selection logic of `benchmark.py::run_single` (minus wandb/per-user dumps).
-    Use this everywhere instead of hand-rolling a loop.
-
-    Args:
-        args: namespace with model, dataset_folder, epochs, eval, warmup, maxlen, early, seed, ...
-        device: torch device
-        data_path: optional override; defaults to data/gold/<folder>/<folder>-time.txt
-        return_val: also return the best validation NDCG@10
-
-    Returns:
-        (model, dataset_info, args) — or (model, dataset_info, args, best_val_ndcg) if return_val
-    """
+    """Train a model and return it with the BEST-VALIDATION checkpoint restored."""
     import os
     set_seed(args.seed)
     if data_path is None:

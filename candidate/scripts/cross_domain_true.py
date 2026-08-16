@@ -87,8 +87,7 @@ LONG = 365.0
 
 
 def causal_features_w(items, ts, ni, cutoff, w):
-    """Causal per-item features at cutoff for ONE recency window w (days). Generalizes
-    candidate_gauntlet.causal_item_features (which hardcodes 7/30/90) to an arbitrary window."""
+    """Causal per-item features at cutoff for ONE recency window w (days). Generalizes"""
     pre = ts < cutoff
     it, tt = items[pre], ts[pre]
     static = np.zeros(ni + 1); last_t = np.full(ni + 1, -1.0); first_t = np.full(ni + 1, -1.0)
@@ -108,18 +107,7 @@ def causal_features_w(items, ts, ni, cutoff, w):
 
 
 def train_tuned_sasrec(dataset, folder, seed, dev, dpath, epochs=150, model_name='sasrec', **overrides):
-    """Train with the per-domain TUNED config using the VERIFIED canonical protocol.
-
-    Delegates to src/protocol.py::train_select, which was proven byte-equivalent to src/benchmark.py
-    (max |delta NDCG@10| = 0.00e+00, verified numerically). Do NOT hand-roll a loop here again:
-    the previous version used early stopping (patience 8) + a 3k-user validation subsample, which
-    inflated post-hoc re-ranker gains (headroom + winner's curse) and deflated input-side effects.
-
-    The backbone is FROZEN for candidate-side work, so it is cached by scripts/backbone_cache.py and
-    reused across feature variants (col4 vs exact dynamics, window grids, feature ablations). The cache
-    key covers every hyperparameter plus the gold file's size+mtime, and verify_backbone_cache.py proves
-    a hit is bit-identical to a fresh train.
-    """
+    """Train with the per-domain TUNED config using the VERIFIED canonical protocol."""
     from backbone_cache import get_backbone
     if model_name == 'steer':
         cfg = dict(TUNED_STEER[dataset]); epochs = cfg.pop('_epochs')

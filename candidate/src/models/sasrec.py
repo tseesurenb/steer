@@ -13,28 +13,7 @@ from .base import BaseModel, BPRLossMixin
 
 
 class ItemTemporalEncoder(nn.Module):
-    """Temporal encoder for item features.
-
-    Encoding methods:
-    - Sinusoidal: Multi-scale representation via sin/cos at different frequencies
-    - Log-linear: For counts/durations (magnitude signals)
-    - Cyclic calendar: For periodic calendar patterns (sin/cos)
-
-    Static features (lowercase, computed once per item):
-    - 'f': t_first - first timestamp (sinusoidal)
-    - 'l': t_last - last timestamp (sinusoidal)
-    - 'n': n_users - total user count (log-linear)
-
-    Dynamic features (UPPERCASE, computed per interaction):
-    - 'A': age - t - t_first, item age at interaction (log-linear)
-    - 'C': count - n_users(t), cumulative user count (log-linear)
-
-    Cyclic calendar features (after underscore in t_mode, e.g. flnAC_HWYM):
-    - 'H': hour of day (0-23, period=24)
-    - 'W': day of week (0-6, period=7)
-    - 'M': month of year (0-11, period=12)
-    - 'Y': day of year (0-364, period=365)
-    """
+    """Temporal encoder for item features."""
 
     def __init__(self, d_model, tau=86400.0, t_mode='lnAC', base=10000, cyclic='WHYM'):
         super().__init__()
@@ -97,19 +76,7 @@ class ItemTemporalEncoder(nn.Module):
         return torch.cat([angles.sin(), angles.cos()], dim=-1)
 
     def forward(self, item_emb, t_first, t_last, n_users, seq_age=None, seq_count=None):
-        """Apply temporal encoding to item embeddings.
-
-        Args:
-            item_emb: (..., d_model) item embeddings
-            t_first: (...) first timestamp per item
-            t_last: (...) last timestamp per item
-            n_users: (...) total user count per item
-            seq_age: (...) pre-computed item age at interaction (Dynamic A)
-            seq_count: (...) cumulative count at interaction (Dynamic C)
-
-        Returns:
-            (..., d_model) temporally-encoded embeddings
-        """
+        """Apply temporal encoding to item embeddings."""
         result = item_emb
 
         # Static features
@@ -227,11 +194,7 @@ class TransformerBlock(nn.Module):
 
 
 class SASRec(BaseModel, BPRLossMixin):
-    """SASRec with temporal encoding.
-
-    Temporal features are added to the embeddings before passing through
-    the transformer blocks.
-    """
+    """SASRec with temporal encoding."""
 
     def __init__(self, num_items, args):
         super().__init__(num_items, args)
@@ -326,18 +289,7 @@ class SASRec(BaseModel, BPRLossMixin):
         self._init_weights()
 
     def _sinusoidal_rank(self, rank):
-        """Sinusoidal encoding of item adoption-rank (I-idx cell).
-
-        Same functional form as transformer positional encoding, but the 'position'
-        is the item's cumulative adoption count at interaction time (col 4 of gold data),
-        i.e. 'this is the k-th user to adopt this item'. Distinct from the log-linear
-        *magnitude* encoding of the same count.
-
-        Args:
-            rank: [batch, seq_len] cumulative adoption count (float/int).
-        Returns:
-            [batch, seq_len, d_model]
-        """
+        """Sinusoidal encoding of item adoption-rank (I-idx cell)."""
         angles = rank.float().unsqueeze(-1) / self.rank_div_term
         return torch.cat([angles.sin(), angles.cos()], dim=-1)
 
@@ -352,12 +304,7 @@ class SASRec(BaseModel, BPRLossMixin):
         return torch.log1p(x.clamp(min=0).float()).unsqueeze(-1)
 
     def _user_rel(self, t, mask, kind):
-        """User-frame relative time from reconstructed interaction time t [B, L].
-
-        kind='gap'    -> Δt since the user's previous interaction (0 at first real step)
-        kind='tenure' -> t since the user's first interaction
-        Padding-safe: pad positions (mask==0) contribute 0.
-        """
+        """User-frame relative time from reconstructed interaction time t [B, L]."""
         m = mask.bool()
         if kind == 'gap':
             gap = torch.zeros_like(t)
@@ -385,13 +332,7 @@ class SASRec(BaseModel, BPRLossMixin):
                     nn.init.zeros_(module.bias)
 
     def forward(self, seq, seq_count=None, seq_age=None):
-        """Forward pass through SASRec.
-
-        Args:
-            seq: [batch, seq_len] item sequence
-            seq_count: [batch, seq_len] cumulative count (Dynamic C)
-            seq_age: [batch, seq_len] item age at interaction (Dynamic A)
-        """
+        """Forward pass through SASRec."""
         batch_size, seq_len = seq.shape
         mask = (seq != 0).float()
 

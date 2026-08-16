@@ -39,9 +39,7 @@ class GaussianDiffusion(nn.Module):
         super(GaussianDiffusion, self).__init__()
 
     def get_betas(self):
-        """
-        Given the schedule name, create the betas for the diffusion process.
-        """
+        """Given the schedule name, create the betas for the diffusion process."""
         if self.noise_schedule == "linear" or self.noise_schedule == "linear-var":
             start = self.noise_scale * self.noise_min
             end = self.noise_scale * self.noise_max
@@ -211,10 +209,7 @@ class GaussianDiffusion(nn.Module):
         )
 
     def q_posterior_mean_variance(self, x_start, x_t, t):
-        """
-        Compute the mean and variance of the diffusion posterior:
-            q(x_{t-1} | x_t, x_0)
-        """
+        """Compute the mean and variance of the diffusion posterior:"""
         assert x_start.shape == x_t.shape
         posterior_mean = (
             self._extract_into_tensor(self.posterior_mean_coef1, t, x_t.shape) * x_start
@@ -233,10 +228,7 @@ class GaussianDiffusion(nn.Module):
         return posterior_mean, posterior_variance, posterior_log_variance_clipped
 
     def p_mean_variance(self, model, x, t):
-        """
-        Apply the model to get p(x_{t-1} | x_t), as well as a prediction of
-        the initial x, x_0.
-        """
+        """Apply the model to get p(x_{t-1} | x_t), as well as a prediction of"""
         B, C = x.shape[:2]
         assert t.shape == (B, )
         model_output = model(x, t)
@@ -276,22 +268,12 @@ class GaussianDiffusion(nn.Module):
         )
 
     def SNR(self, t):
-        """
-        Compute the signal-to-noise ratio for a single timestep.
-        """
+        """Compute the signal-to-noise ratio for a single timestep."""
         self.alphas_cumprod = self.alphas_cumprod.to(t.device)
         return self.alphas_cumprod[t] / (1 - self.alphas_cumprod[t])
 
     def _extract_into_tensor(self, arr, timesteps, broadcast_shape):
-        """
-        Extract values from a 1-D numpy array for a batch of indices.
-
-        :param arr: the 1-D numpy array.
-        :param timesteps: a tensor of indices into the array to extract.
-        :param broadcast_shape: a larger shape of K dimensions with the batch
-                                dimension equal to the length of timesteps.
-        :return: a tensor of shape [batch_size, 1, ...] where the shape has K dims.
-        """
+        """Extract values from a 1-D numpy array for a batch of indices."""
         # res = th.from_numpy(arr).to(device=timesteps.device)[timesteps].float()
         arr = arr.to(timesteps.device)
         res = arr[timesteps].float()
@@ -308,17 +290,7 @@ def betas_from_linear_variance(steps, variance, max_beta=0.999):
     return np.array(betas)
 
 def betas_for_alpha_bar(num_diffusion_timesteps, alpha_bar, max_beta=0.999):
-    """
-    Create a beta schedule that discretizes the given alpha_t_bar function,
-    which defines the cumulative product of (1-beta) over time from t = [0,1].
-
-    :param num_diffusion_timesteps: the number of betas to produce.
-    :param alpha_bar: a lambda that takes an argument t from 0 to 1 and
-                      produces the cumulative product of (1-beta) up to that
-                      part of the diffusion process.
-    :param max_beta: the maximum beta to use; use values lower than 1 to
-                     prevent singularities.
-    """
+    """Create a beta schedule that discretizes the given alpha_t_bar function,"""
     betas = []
     for i in range(num_diffusion_timesteps):
         t1 = i / num_diffusion_timesteps
@@ -327,12 +299,7 @@ def betas_for_alpha_bar(num_diffusion_timesteps, alpha_bar, max_beta=0.999):
     return np.array(betas)
 
 def normal_kl(mean1, logvar1, mean2, logvar2):
-    """
-    Compute the KL divergence between two gaussians.
-
-    Shapes are automatically broadcasted, so batches can be compared to
-    scalars, among other use cases.
-    """
+    """Compute the KL divergence between two gaussians."""
     tensor = None
     for obj in (mean1, logvar1, mean2, logvar2):
         if isinstance(obj, th.Tensor):
@@ -356,7 +323,5 @@ def normal_kl(mean1, logvar1, mean2, logvar2):
     )
 
 def mean_flat(tensor):
-    """
-    Take the mean over all non-batch dimensions.
-    """
+    """Take the mean over all non-batch dimensions."""
     return tensor.mean(dim=list(range(1, len(tensor.shape))))

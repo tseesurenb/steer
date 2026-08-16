@@ -12,15 +12,7 @@ def cosine_sim_matrix(a: torch.Tensor, b: torch.Tensor) -> torch.Tensor:
 
 
 def info_nce_loss(z1: torch.Tensor, z2: torch.Tensor, tau: float) -> torch.Tensor:
-    """InfoNCE contrastive loss.
-
-    Args:
-        z1, z2: Embedding tensors [batch_size, dim]
-        tau: Temperature parameter
-
-    Returns:
-        InfoNCE loss scalar
-    """
+    """InfoNCE contrastive loss."""
     sims = cosine_sim_matrix(z1, z2) / tau
     exp_sims = torch.exp(sims)
     pos = torch.diag(exp_sims)
@@ -37,20 +29,7 @@ def tgcl_loss(
     tau: float,
     tau_p: float,
 ) -> torch.Tensor:
-    """TGCL contrastive loss = SGCL + DGCL.
-
-    SGCL (Static Graph Contrastive Learning): Aligns two subgraph views
-    DGCL (Dynamic Graph Contrastive Learning): Aligns original vs perturbed views
-
-    Args:
-        z1, z2: Embeddings from two subgraph views
-        z1p, z2p: Embeddings from perturbed subgraph views
-        tau: Temperature for SGCL
-        tau_p: Temperature for DGCL
-
-    Returns:
-        Combined SGCL + DGCL loss
-    """
+    """TGCL contrastive loss = SGCL + DGCL."""
     loss_sgcl = info_nce_loss(z1, z2, tau)
     loss_dgcl_1 = info_nce_loss(z1, z1p, tau_p)
     loss_dgcl_2 = info_nce_loss(z2, z2p, tau_p)
@@ -59,10 +38,7 @@ def tgcl_loss(
 
 
 def _pairwise_squared_dist(x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
-    """Compute pairwise squared Euclidean distance (MPS-compatible).
-
-    Uses the identity: ||x-y||^2 = ||x||^2 + ||y||^2 - 2*x.y
-    """
+    """Compute pairwise squared Euclidean distance (MPS-compatible)."""
     x_sq = (x ** 2).sum(dim=-1, keepdim=True)  # [N, 1]
     y_sq = (y ** 2).sum(dim=-1, keepdim=True)  # [M, 1]
     xy = torch.matmul(x, y.t())  # [N, M]
@@ -70,17 +46,7 @@ def _pairwise_squared_dist(x: torch.Tensor, y: torch.Tensor) -> torch.Tensor:
 
 
 def mmd_loss(x: torch.Tensor, y: torch.Tensor, rho: float = 1.0) -> torch.Tensor:
-    """Maximum Mean Discrepancy (MMD) loss with RBF kernel.
-
-    Aligns distributions of graph and sequence representations.
-
-    Args:
-        x, y: Embedding tensors to align
-        rho: RBF kernel bandwidth
-
-    Returns:
-        MMD loss scalar
-    """
+    """Maximum Mean Discrepancy (MMD) loss with RBF kernel."""
     if x.numel() == 0 or y.numel() == 0:
         return torch.tensor(0.0, device=x.device)
 

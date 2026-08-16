@@ -55,11 +55,7 @@ class GlobalPop(_Base):
 
 
 class RecentPop(_Base):
-    """Rank by adoptions inside the LAST `window` days of the train split.
-
-    This is exactly the quantity STEER's candidate side re-ranks with, computed directly from counts.
-    The window is chosen on VALIDATION from the same grid the candidate side uses, never on test.
-    """
+    """Rank by adoptions inside the LAST `window` days of the train split."""
 
     def __init__(self, num_items, user_train, user_train_ts, window=90.0, **kw):
         t_max = max((ts[-1] for ts in user_train_ts.values() if len(ts)), default=0.0)
@@ -78,11 +74,7 @@ class RecentPop(_Base):
 
 
 class Markov1(_Base):
-    """Rank by first-order transition counts from the user's LAST train item.
-
-    Backs off to global popularity, scaled below the smallest real transition count so that a genuine
-    transition always outranks a popularity tie-break rather than competing with it.
-    """
+    """Rank by first-order transition counts from the user's LAST train item."""
 
     def __init__(self, num_items, user_train, **kw):
         self.num_items = num_items
@@ -110,12 +102,7 @@ class Markov1(_Base):
 
 
 class Markov1User(Markov1):
-    """Markov1 with a user-specific transition table layered on top of the global one.
-
-    Sparse corpora give most users no repeated context, so this usually falls back to global Markov-1;
-    it is included because K1-POI reports it and because the gap between the two says how much
-    personalised transition evidence a corpus actually carries.
-    """
+    """Markov1 with a user-specific transition table layered on top of the global one."""
 
     def __init__(self, num_items, user_train, **kw):
         super().__init__(num_items, user_train, **kw)

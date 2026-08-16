@@ -17,11 +17,7 @@ from collections import defaultdict
 
 
 def filter_user_core(data, min_user=30):
-    """Filter to keep only users with at least min_user interactions.
-
-    NOTE: No item filtering - preserves all items including new/cold ones
-    to maintain temporal lifecycle signals.
-    """
+    """Filter to keep only users with at least min_user interactions."""
     print(f"Applying user {min_user}-core filtering (no item filtering)...")
 
     user_counts = defaultdict(int)

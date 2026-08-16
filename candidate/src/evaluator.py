@@ -69,13 +69,7 @@ def _aggregate_metrics(hit_counts, dcg_scores, idcg_scores, test_lengths):
 
 
 def _per_user_metrics(hit_counts, dcg_scores, idcg_scores, test_lengths, user_order):
-    """Build per-user metric vectors (valid users only), aligned across models.
-
-    Returns {'users': [...], 'ndcg@k': np.array, 'hr@k': np.array, 'recall@k': np.array}.
-    Order follows user_order (the deterministic valid-user set), filtered to users with
-    a non-empty test set — so two models evaluated on the same dataset produce vectors
-    aligned index-for-index by user, suitable for a paired test.
-    """
+    """Build per-user metric vectors (valid users only), aligned across models."""
     test_lengths = np.array(test_lengths)
     valid = test_lengths > 0
     users = np.array(user_order)[valid]
@@ -102,13 +96,7 @@ def _mask_positive_items(scores, batch_users, user_train, num_items, device):
 
 def evaluate_fast(model, dataset_info, maxlen, device, batch_size=1024, user_eval=None,
                   max_users=None, chunk=16384, fp16=True):
-    """Faster full-ranking eval (streaming top-k over item chunks; optional fp16).
-
-    Identical metric definition to evaluate() — masks train items, ranks vs ALL items, NDCG/HR/Recall@{5,10,20}.
-    Never materializes the [users x items] matrix (streams item chunks, keeps a running top-MAX_K per user).
-    `max_users` caps the val user subsample (deterministic via _get_valid_users seed) for fast HP search;
-    `fp16` casts the scoring matmul to half (accumulation/metrics stay exact). Headline eval should use full users.
-    """
+    """Faster full-ranking eval (streaming top-k over item chunks; optional fp16)."""
     model.eval()
     user_train = dataset_info['user_train']
     user_test = user_eval if user_eval is not None else dataset_info['user_test']
@@ -176,15 +164,7 @@ def evaluate_fast(model, dataset_info, maxlen, device, batch_size=1024, user_eva
 
 def evaluate(model, dataset_info, maxlen, device, batch_size=256, user_eval=None,
              per_user=False):
-    """Evaluate model. user_eval overrides which set to evaluate on (val or test).
-
-    If per_user=True, additionally returns a dict of per-user metric vectors aligned
-    to the shared, deterministic valid-user set (seeded in _get_valid_users), enabling
-    paired significance testing between models. Returns:
-        (ndcg, hr, recall, per_user_dict)
-    where per_user_dict = {'users': [uid,...], 'ndcg@k': np.array, 'hr@k': np.array, ...}
-    (only for valid users with non-empty test sets, in a fixed order).
-    """
+    """Evaluate model. user_eval overrides which set to evaluate on (val or test)."""
     model.eval()
 
     user_train = dataset_info['user_train']

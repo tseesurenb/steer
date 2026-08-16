@@ -41,16 +41,7 @@ CACHE_DIR = os.path.join('cache', 'backbones')
 
 
 def _key(model, dataset, seed, cfg, epochs, t_mode, dpath, variant, overrides):
-    """Hash EVERYTHING that can change the trained weights.
-
-    INPUT-SIDE SAFETY. `t_mode` covers STEER's input-side temporal features (e.g. 'lnAC_WHYM'), so
-    changing them changes the key. But an experiment can also inject input-side features WITHOUT going
-    through t_mode -- ablation_sides.py builds its own per-position feature array and feeds it to the
-    model. Nothing in the argument namespace would reveal that, so the cache would hand back a backbone
-    trained on DIFFERENT inputs. `variant` exists for exactly that: any caller whose input-side setup is
-    not fully described by (cfg, t_mode, overrides) MUST pass a distinct variant string.
-    Also hashed: dim/batch_size/split and every temporal flag in make_args, plus any override.
-    """
+    """Hash EVERYTHING that can change the trained weights."""
     st = os.stat(dpath)
     payload = {
         'protocol': PROTOCOL_VERSION, 'model': model, 'dataset': dataset, 'seed': seed,
@@ -72,14 +63,7 @@ _ASSUMED_CONSTANT = dict(dim=64, batch_size=512, t_tau=86400.0, no_pos=False, i_
 
 def get_backbone(model, dataset, folder, seed, cfg, epochs, t_mode, device, dpath,
                  verbose=False, use_cache=True, variant='', **overrides):
-    """Return (model, dataset_info, args) with the best-validation checkpoint restored.
-
-    Identical in effect to protocol.train_select(); just skips training on a cache hit.
-
-    variant: REQUIRED whenever the input-side setup is not fully described by (cfg, t_mode, overrides)
-             -- e.g. an experiment that injects its own per-position feature array. Getting this wrong
-             silently returns a backbone trained on different inputs.
-    """
+    """Return (model, dataset_info, args) with the best-validation checkpoint restored."""
     from protocol import train_select, make_args
     from utils import set_seed, get_model, setup_model
     from data import get_data_loaders

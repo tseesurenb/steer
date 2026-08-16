@@ -106,16 +106,7 @@ class GLINTRU(nn.Module):
         return output_tensor.squeeze(1)
 
     def forward(self, item_seq, item_seq_len=None):
-        """Forward pass.
-
-        Args:
-            item_seq: [batch_size, seq_len]
-            item_seq_len: [batch_size] or None (if None, returns full sequence)
-
-        Returns:
-            If item_seq_len provided: [batch_size, embedding_size]
-            If item_seq_len is None: [batch_size, seq_len, embedding_size]
-        """
+        """Forward pass."""
         self.gru_layers.flatten_parameters()
 
         item_seq_emb = self.item_embedding(item_seq)

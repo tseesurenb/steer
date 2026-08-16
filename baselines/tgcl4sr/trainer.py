@@ -13,26 +13,10 @@ from graph import subgraph_to_tensors, Edge
 
 
 class TGCL4SRTrainer:
-    """Custom trainer for TGCL4SR model.
-
-    Handles:
-    - Subgraph sampling for each training sample (or loading from cache)
-    - Contrastive learning losses (SGCL, DGCL)
-    - MMD loss for graph-sequence alignment
-    - Standard recommendation loss (cross-entropy)
-    """
+    """Custom trainer for TGCL4SR model."""
 
     def __init__(self, model, args, device, user_train: Dict, user_train_ts: Dict, cache_data: Optional[Dict] = None):
-        """Initialize TGCL4SR trainer.
-
-        Args:
-            model: TGCL4SR model
-            args: Configuration
-            device: torch device
-            user_train: Training sequences
-            user_train_ts: Training timestamps
-            cache_data: Pre-sampled subgraphs (optional, from preprocess.py)
-        """
+        """Initialize TGCL4SR trainer."""
         self.model = model
         self.args = args
         self.device = device

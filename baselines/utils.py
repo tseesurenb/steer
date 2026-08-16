@@ -36,11 +36,7 @@ class Logger:
 
 
 def get_run_name(args, model_name):
-    """Generate run name for logging.
-
-    Returns filename starting with timestamp.
-    Model name is excluded since it's in the directory path.
-    """
+    """Generate run name for logging."""
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     parts = [timestamp]
 
@@ -70,17 +66,7 @@ def get_run_name(args, model_name):
 
 
 def setup_logging(args, model_name):
-    """Setup logging to file and console.
-
-    Logs are saved to: runs/{model}/{dataset}/{timestamp}_....log
-
-    Args:
-        args: Argument namespace with dataset, lr, dropout, etc.
-        model_name: Name of the model (e.g., 'sasrec', 'lightgcn')
-
-    Returns:
-        (log_path, logger) tuple
-    """
+    """Setup logging to file and console."""
     run_name = get_run_name(args, model_name)
     # Go up from baselines/ to project root
     project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))

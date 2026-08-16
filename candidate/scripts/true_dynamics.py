@@ -107,20 +107,7 @@ class TrueDynamics:
 
 
 class ExactDynamics:
-    """TRUE per-item demand at DAY resolution, from `true_dynamics.npz` (built by
-    data/prep/extract_true_dynamics.py from the unfiltered raw dump).
-
-    Why this beats `TrueDynamics` above: col4 gives the true cumulative COUNT, but it only steps at
-    OBSERVED timestamps — on beauty that is 3.4 steps to describe 41.2 real events, so any recency window
-    is estimated from a ~20% survivor sample and the post-cutoff part needs an `alpha` extrapolation.
-    Here every event of every user is present with its own day, so counts are exact and no alpha is needed.
-
-    Gold interaction rows are NOT involved — this is a side file. Non-temporal models never open it.
-
-    CAUSALITY: `count_before(t)` and `decayed(taus, t)` use only days strictly before `t`. The stored
-    array spans the full window on purpose (a candidate scored at time c may legitimately see everything
-    before c); never read a whole row.
-    """
+    """TRUE per-item demand at DAY resolution, from `true_dynamics.npz` (built by"""
 
     SHIFT = 2 ** 21          # must match extract_true_dynamics.py's packing
 
@@ -161,11 +148,7 @@ class ExactDynamics:
         return float(self.cum[k] - self.cum[lo])
 
     def decayed(self, taus_days, cutoff):
-        """[ni+1, len(taus)] multi-scale decayed demand  c_j(t) = sum_e exp(-dt_e / tau)  on TRUE demand.
-
-        This is the quantity the multi-scale component actually wants and the one that was previously
-        inestimable on beauty/health.
-        """
+        """[ni+1, len(taus)] multi-scale decayed demand  c_j(t) = sum_e exp(-dt_e / tau)  on TRUE demand."""
         d = self._day_of(cutoff)
         m = self.day < d
         if not m.any():
@@ -201,11 +184,7 @@ def load_exact_dynamics(dataset_dir, required=False):
 
 
 def true_causal_features(items, ts, cum, ni, cutoff, w, t_cut, t_first, t_last, dyn=None, long_w=365.0):
-    """Causal per-item features at `cutoff` for recency window `w` (days), on the TRUE demand scale.
-
-    Returns [ni+1, 5]: log_static, log_rec_w, staleness, age, momentum  (+ names, + static for tail stats).
-    All quantities use only information before `cutoff`.
-    """
+    """Causal per-item features at `cutoff` for recency window `w` (days), on the TRUE demand scale."""
     d = dyn if dyn is not None else TrueDynamics(items, ts, cum, ni, t_cut)
 
     if isinstance(d, ExactDynamics):

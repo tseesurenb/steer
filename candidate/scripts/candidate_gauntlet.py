@@ -86,13 +86,7 @@ def user_scores(model, di, maxlen, device, users, bs=256):
 
 
 def metrics_from_ranking(scores, users, utr, user_eval, ni, static_pop, k=10, ks=(10, 20)):
-    """Full-ranking: mask train items, top-k, compute NDCG@k, coverage, avg-pop, tail-NDCG.
-
-    `ks` additionally yields NDCG@k and HR@k at every cutoff in `ks`, both as means and as per-user
-    arrays (`per_user_ndcg@20` etc). The v1 paper's main table reports HR and NDCG at 10 and 20, so a
-    v2 table cannot replace it while only NDCG@10 exists. The primary `ndcg`/`per_user` keys still refer
-    to `k` so existing callers are unaffected.
-    """
+    """Full-ranking: mask train items, top-k, compute NDCG@k, coverage, avg-pop, tail-NDCG."""
     tail_mask = static_pop[1:ni + 1] <= np.median(static_pop[1:ni + 1])  # bottom-50% popularity items
     logpop = np.log1p(static_pop[1:ni + 1])
     ndcgs, tndcgs, recset, avgpop = [], [], set(), []

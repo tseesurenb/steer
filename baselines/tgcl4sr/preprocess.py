@@ -36,11 +36,7 @@ def get_cache_path(dataset, num_samples, num_layers, num_neighbors, edge_dropout
 
 
 def _sample_subgraph_fast(seq_items, edges_array, adj, num_layers, num_neighbors, rng, edge_dropout=0.0):
-    """Fast subgraph sampling using numpy arrays with optional edge dropout.
-
-    Args:
-        edge_dropout: Probability of dropping each edge (0.0 = no dropout)
-    """
+    """Fast subgraph sampling using numpy arrays with optional edge dropout."""
     nodes = set(seq_items)
     sampled_edge_indices = []
     frontier = list(seq_items)

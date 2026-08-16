@@ -50,15 +50,7 @@ def _fit_len(v, n):
 
 
 def multiscale_features(item_times, alpha, ni, cutoff, scales=None, dyn=None):
-    """[ni+1, F] causal features at `cutoff`: log static, log decayed counts per scale, staleness, age.
-
-    Two sources of demand, selected by `dyn`:
-      * dyn is an ExactDynamics -> TRUE per-item daily demand over ALL users (true_dynamics.npz). The
-        decayed sums use every real event, so no thinning correction is needed and the whole thing is
-        vectorised instead of looping over ~180k items.
-      * otherwise -> observed event times scaled by each item's thinning factor `alpha`. On beauty/health
-        that is a ~20%% survivor sample of real demand, which is exactly what the exact path fixes.
-    """
+    """[ni+1, F] causal features at `cutoff`: log static, log decayed counts per scale, staleness, age."""
     # NB: `scales` must NOT default to the module global in the signature -- a default argument binds at
     # DEFINITION time, so `--scales` (which rewrites the global in main) silently had no effect and every
     # run used [7,30,90,365]. That would silently invalidate downstream results.
@@ -107,13 +99,7 @@ def eb_gate(R, tau):
 
 
 def gate_matrix(R, tau, n_feat, mode='recency', n_scales=None):
-    """Per-feature gating mask [ni+1, n_feat].
-
-    mode='all'     : shrink every feature (the original RAMSH formulation)
-    mode='recency' : shrink ONLY the decayed-count features. Static popularity is a LIFETIME count and
-                     staleness/age are exact timestamps — all reliable even for sparse items — so shrinking
-                     them destroys signal. This is the counter-hypothesis to the failed 'all' gate.
-    """
+    """Per-feature gating mask [ni+1, n_feat]."""
     a = eb_gate(R, tau)
     G = np.ones((len(R), n_feat))
     if tau <= 0:
@@ -139,22 +125,7 @@ def fit_prior(sc_v, users_v, targets_v, F_v, gate_v, ni, seed, ortho=0.0, reg=1.
 
 
 def apply_prior(clf, sc, F, gate, ni, ortho=0.0, legacy=False):
-    """Rank by the logit the re-ranker was actually TRAINED on: t(u,j) = w_s*s(u,j) + F_gated(j) @ w_f.
-
-    HISTORY -- why this is not `s + prior / w_s`
-    --------------------------------------------
-    The original form divided the prior by the backbone's own coefficient to express it "in backbone
-    units", and an even earlier version used `max(abs(w_s), 1e-9)`. Both are wrong for the same reason:
-    they assume w_s > 0. "Dividing by w_s is the mistake... it explodes as w_s -> 0.
-    With correlated features, ridge/L1 can easily push w_s small or negative without any bug."* That is
-    exactly what we observe -- on beauty w_s decays +1.47 -> +0.31 -> +0.09 across time blocks and goes
-    negative for some (tau_EB, scale-set) settings.
-
-    Note the division was never WRONG when w_s > 0 -- dividing a per-user score vector by a positive
-    constant is monotone, so the ranking, and hence every NDCG/HR number, is unchanged. It was only ever
-    unsafe at w_s <= 0. `legacy=True` reproduces the old form so that equivalence can be verified rather
-    than argued (verified numerically).
-    """
+    """Rank by the logit the re-ranker was actually TRAINED on: t(u,j) = w_s*s(u,j) + F_gated(j) @ w_f."""
     Fg = (F * gate)[1:ni + 1]
     lr = clf.named_steps['logisticregression']; sca = clf.named_steps['standardscaler']
     w = lr.coef_[0] / sca.scale_

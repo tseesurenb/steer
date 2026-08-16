@@ -63,18 +63,7 @@ def _aggregate_metrics(hit_counts, dcg_scores, idcg_scores, test_lengths):
 
 
 def evaluate(model, dataset_info, args, user_eval=None, batch_size=256):
-    """Evaluate TALE model (batched).
-
-    Args:
-        model: Trained TALE model
-        dataset_info: Dict with user_train, user_val, user_test, num_items
-        args: Config arguments
-        user_eval: Dict of user -> items to evaluate (default: user_val)
-        batch_size: Batch size for evaluation
-
-    Returns:
-        Dict with HR@k, NDCG@k, Recall@k for k in [5, 10, 20]
-    """
+    """Evaluate TALE model (batched)."""
     if user_eval is None:
         user_eval = dataset_info['user_val']
 
