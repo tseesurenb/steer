@@ -65,11 +65,6 @@ def add_caser_args(parser):
     parser.add_argument('--nv', type=int, default=4, help='Vertical filters')
 
 
-def add_gru4rec_args(parser):
-    """GRU4Rec: Session-based Recommendations with RNNs (ICLR'16)."""
-    parser.add_argument('--num_layers', type=int, default=2, help='GRU layers')
-
-
 def add_lightgcn_args(parser):
     """LightGCN: Simplifying and Powering GCN (SIGIR'20)."""
     parser.add_argument('--num_layers', type=int, default=3, help='GCN layers')
@@ -98,31 +93,6 @@ def add_glintru_args(parser):
     parser.add_argument('--warmup', type=int, default=10, help='Min epochs before checkpoint selection')
 
 
-def add_tim4rec_args(parser):
-    """TiM4Rec: Time-aware Mamba for Sequential Recommendation (2024)."""
-    parser.add_argument('--hidden_size', type=int, default=64)
-    parser.add_argument('--num_layers', type=int, default=2)
-    parser.add_argument('--time_dropout', type=float, default=0.0)
-    # SSD layer hyperparameters
-    parser.add_argument('--d_state', type=int, default=32)
-    parser.add_argument('--d_conv', type=int, default=4)
-    parser.add_argument('--expand', type=int, default=2)
-    parser.add_argument('--head_dim', type=int, default=32)
-    parser.add_argument('--chunk_size', type=int, default=32)
-    parser.add_argument('--norm_eps', type=float, default=1e-5)
-    # Feature flags
-    parser.add_argument('--is_ffn', action='store_true', default=True)
-    parser.add_argument('--no_ffn', action='store_false', dest='is_ffn')
-    parser.add_argument('--is_time', action='store_true', default=True)
-    parser.add_argument('--no_time', action='store_false', dest='is_time')
-    parser.add_argument('--p2p_residual', action='store_true', default=True)
-    parser.add_argument('--no_p2p_residual', action='store_false', dest='p2p_residual')
-    parser.add_argument('--is_kai_ming_init', action='store_true', default=False)
-    parser.add_argument('--patience', type=int, default=20)
-    parser.add_argument('--warmup', type=int, default=5, help='Min epochs before checkpoint selection')
-    parser.set_defaults(batch_size=2048, lr=0.001, dropout=0.4, eval_every=1)
-
-
 def add_diffrec_args(parser):
     """DiffRec: Diffusion Recommender Model (SIGIR'23)."""
     parser.add_argument('--dims', type=int, nargs='+', default=[300], help='DNN hidden dimensions')
@@ -140,71 +110,6 @@ def add_diffrec_args(parser):
     parser.add_argument('--mean_type', type=str, default='x0', choices=['x0', 'eps'])
 
 
-def add_tgcl4sr_args(parser):
-    """TGCL4SR: Temporal Graph Contrastive Learning (AAAI'24)."""
-    parser.add_argument('--num_heads', type=int, default=2)
-    parser.add_argument('--num_tit_layers', type=int, default=2)
-    parser.add_argument('--num_seq_layers', type=int, default=2)
-    parser.add_argument('--max_time_pos', type=int, default=512)
-    parser.add_argument('--time_scale', type=float, default=86400.0, help='Seconds per day')
-    # Log-based temporal position
-    parser.add_argument('--a', type=float, default=100.0, help='Temporal position scale')
-    parser.add_argument('--c', type=float, default=60000.0, help='Temporal position offset')
-    # Subgraph sampling
-    parser.add_argument('--num_graph_layers', type=int, default=2, help='Sample depth M')
-    parser.add_argument('--num_neighbors', type=int, default=20, help='Sample size N per node')
-    # Caching
-    parser.add_argument('--use_cache', action='store_true', help='Use pre-sampled subgraphs')
-    parser.add_argument('--num_cache_samples', type=int, default=10)
-    parser.add_argument('--edge_dropout', type=float, default=0.3)
-    # Contrastive learning
-    parser.add_argument('--tau', type=float, default=0.5, help='SGCL temperature')
-    parser.add_argument('--tau_p', type=float, default=0.5, help='DGCL temperature')
-    parser.add_argument('--lambda1', type=float, default=1.0, help='TGCL loss weight')
-    parser.add_argument('--lambda2', type=float, default=0.1, help='MMD loss weight')
-    parser.add_argument('--sigma', type=float, default=0.1, help='Timestamp perturbation std')
-    parser.add_argument('--disturb_p', type=float, default=0.5, help='Perturbation probability')
-    parser.add_argument('--use_graphsage', type=bool, default=True)
-    parser.add_argument('--max_samples', type=int, default=0, help='Max samples per epoch (0=all)')
-
-
-def add_ticoserec_args(parser):
-    """TiCoSeRec: Time-aware Contrastive Sequential Recommendation (2022)."""
-    parser.add_argument('--hidden_size', type=int, default=64)
-    parser.add_argument('--n_layers', type=int, default=2)
-    parser.add_argument('--n_heads', type=int, default=2)
-    parser.add_argument('--inner_size', type=int, default=256)
-    parser.add_argument('--hidden_dropout_prob', type=float, default=0.5)
-    parser.add_argument('--attn_dropout_prob', type=float, default=0.5)
-    parser.add_argument('--hidden_act', type=str, default='gelu')
-    parser.add_argument('--layer_norm_eps', type=float, default=1e-12)
-    parser.add_argument('--initializer_range', type=float, default=0.02)
-    parser.add_argument('--max_seq_length', type=int, default=50)
-    # Data Augmentation
-    parser.add_argument('--augment_threshold', type=int, default=4)
-    parser.add_argument('--augment_type_for_short', type=str, default='SIM')
-    parser.add_argument('--crop_mode', type=str, default='minimum', choices=['minimum', 'maximum'])
-    parser.add_argument('--crop_rate', type=float, default=0.4)
-    parser.add_argument('--mask_mode', type=str, default='maximum', choices=['minimum', 'maximum', 'random'])
-    parser.add_argument('--mask_rate', type=float, default=0.7)
-    parser.add_argument('--reorder_mode', type=str, default='minimum', choices=['minimum', 'maximum'])
-    parser.add_argument('--reorder_rate', type=float, default=0.5)
-    parser.add_argument('--substitute_mode', type=str, default='minimum', choices=['minimum', 'maximum'])
-    parser.add_argument('--substitute_rate', type=float, default=0.2)
-    parser.add_argument('--insert_mode', type=str, default='maximum', choices=['minimum', 'maximum'])
-    parser.add_argument('--insert_rate', type=float, default=0.4)
-    parser.add_argument('--max_insert_num_per_pos', type=int, default=1)
-    parser.add_argument('--n_views', type=int, default=5)
-    parser.add_argument('--similarity_model_name', type=str, default='ItemCF_IUF')
-    # Contrastive Learning
-    parser.add_argument('--temperature', type=float, default=1.0)
-    parser.add_argument('--rec_weight', type=float, default=1.0)
-    parser.add_argument('--cf_weight', type=float, default=0.1)
-    parser.add_argument('--patience', type=int, default=20)
-    parser.add_argument('--augmentation_warm_up_epochs', type=int, default=350)
-    parser.set_defaults(epochs=300, batch_size=256, lr=0.001, l2_decay=0.0, eval_every=10)
-
-
 # =============================================================================
 # Registry and main config function
 # =============================================================================
@@ -213,14 +118,10 @@ MODEL_ARGS = {
     'sasrec': add_sasrec_args,
     'tisasrec': add_tisasrec_args,
     'caser': add_caser_args,
-    'gru4rec': add_gru4rec_args,
     'lightgcn': add_lightgcn_args,
     'tale': add_tale_args,
     'glintru': add_glintru_args,
-    'tim4rec': add_tim4rec_args,
     'diffrec': add_diffrec_args,
-    'tgcl4sr': add_tgcl4sr_args,
-    'ticoserec': add_ticoserec_args,
 }
 
 

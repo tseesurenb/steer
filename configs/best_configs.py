@@ -37,15 +37,6 @@ BEST = {
     ('glintru', 'ml-1m'): [
         '--loss bpr --lr 0.0005 --l2_decay 0.0001 --dropout 0.1 --attn_dropout 0.1 --hidden_size 128 --num_layers 2 --n_heads 4 --maxlen 150 --runs 15',
     ],
-    ('gru4rec', 'aws-beauty'): [
-        '--lr 0.0001 --l2_decay 0.0 --dropout 0.2 --num_layers 3 --maxlen 25 --epochs 50 --runs 10',
-    ],
-    ('gru4rec', 'aws-health'): [
-        '--lr 0.0001 --l2_decay 0.0001 --dropout 0.1 --num_layers 3 --maxlen 25 --epochs 50 --runs 10',
-    ],
-    ('gru4rec', 'ml-1m'): [
-        '--lr 0.0001 --l2_decay 0.00001 --dropout 0.2 --num_layers 3 --maxlen 100 --epochs 100 --runs 10',
-    ],
     ('lightgcn', 'aws-beauty'): [
         '--epochs 200 --runs 3',
     ],
@@ -84,24 +75,6 @@ BEST = {
     ],
     ('tale', 'ml-1m'): [
         '--runs 3',
-    ],
-    ('tgcl4sr', 'aws-beauty'): [
-        '--epochs 200 --runs 3',
-    ],
-    ('tgcl4sr', 'aws-health'): [
-        '--epochs 200 --runs 3',
-    ],
-    ('tgcl4sr', 'ml-1m'): [
-        '--epochs 200 --runs 3',
-    ],
-    ('tim4rec', 'aws-beauty'): [
-        '--lr 0.005 --l2_decay 0.0001 --dropout 0.5 --num_layers 3 --maxlen 50 --epochs 50 --runs 5',
-    ],
-    ('tim4rec', 'aws-health'): [
-        '--lr 0.001 --l2_decay 1e-05 --dropout 0.5 --num_layers 3 --maxlen 50 --epochs 150 --runs 5',
-    ],
-    ('tim4rec', 'ml-1m'): [
-        '--lr 0.0005 --l2_decay 0.0 --dropout 0.3 --num_layers 3 --maxlen 100 --epochs 100 --runs 5',
     ],
     ('tisasrec', '30m'): [
         '--lr 0.0005 --l2_decay 0.001 --dropout 0.1 --maxlen 50 --blocks 2 --heads 1 --epochs 100 --batch_size 512 --runs 5',

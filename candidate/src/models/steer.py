@@ -5,10 +5,6 @@ import torch
 from torch import nn
 import torch.nn.functional as F
 import math
-import sys
-import os
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from utils import print_once
 from .base import BaseModel, BPRLossMixin
 
 
@@ -39,10 +35,8 @@ class TemporalFeatureEncoder(nn.Module):
         if self.use_gap:
             self.gap_proj = nn.Linear(1, d_model)
 
-        # Sinusoidal frequency bands for timestamps.
-        # F1 fix: range-match wavelengths to the data span when t_span is given, so every dim
-        # varies over the range (base=10000 collapses to ~half effective rank on recsys spans).
-        # angle = t / freqs, so for wavelength lam we set freqs = lam / (2*pi).
+        # Sinusoidal bands: wavelengths range-matched to the data span when t_span is given,
+        # so every dimension varies over the range. angle = t / freqs, freqs = lam / (2*pi).
         d_half = d_model // 2
         i = torch.arange(d_half, dtype=torch.float32)
         if t_span is not None and t_span > 0:
@@ -125,11 +119,10 @@ class TemporalRouter(nn.Module):
 
     FEATURE_NAMES = ['f', 'l', 'n', 'A', 'C', 'G', 'H', 'W', 'M', 'Y']
 
-    def __init__(self, d_model, features='flnsAC', cyclic='', uniform=False):
+    def __init__(self, d_model, features='flnAC', cyclic=''):
         super().__init__()
         self.d_model = d_model
         self.features = features + cyclic
-        self.uniform = uniform
 
         # Active features
         self.active_features = [f for f in self.FEATURE_NAMES if f in self.features]
@@ -140,9 +133,6 @@ class TemporalRouter(nn.Module):
 
     def get_routing_weights(self):
         """Get top-1 routing weights [n_features, 3] for Q, K, V."""
-        if self.uniform:
-            # Uniform routing: equal weights to Q, K, V
-            return torch.ones(self.n_features, 3, device=self.routing_logits.device) / 3.0
         probs = F.softmax(self.routing_logits, dim=-1)
         # Hard routing: argmax with straight-through
         indices = probs.argmax(dim=-1)
@@ -207,7 +197,6 @@ class CrossAttentionSeparateKV(nn.Module):
         return self._causal_mask_cache[key]
 
     def forward(self, q_emb, k_emb, v_emb, mask=None, causality=False, time_delta=None):
-        """Args:"""
         batch_size, seq_len, _ = q_emb.shape
 
         Q = self.W_Q(q_emb).view(batch_size, seq_len, self.num_heads, self.d_k)
@@ -260,22 +249,9 @@ class CrossAttentionBlockSeparateKV(nn.Module):
         self.ln2 = nn.LayerNorm(d_model)
         self.dropout = nn.Dropout(dropout)
 
-    def forward(self, q_emb, k_emb, v_emb, mask=None, causality=False, norm_kv=False, time_delta=None):
-        # Cross-attention with pre-norm.
-        #
-        # norm_kv=False (default) is the behaviour every published number was produced with: ln1 is
-        # applied to the QUERY only, so the attention logit is W_Q(LayerNorm(q)) . W_K(raw k). In a
-        # pre-norm residual stack q_emb grows in norm with depth while k_emb stays pinned at the layer-0
-        # embedding scale (emb_scale = sqrt(d_model) = 8), so the two sides of the dot product are never
-        # on a comparable scale. SASRec has no such asymmetry: it norms ONE tensor and uses it as Q, K
-        # and V (src/models/sasrec.py, `self.attention(self.ln1(x), mask)`).
-        #
-        # norm_kv=True applies the SAME ln1 to all three streams, which is what makes STEER reduce to
-        # SASRec when no temporal features are active. Off by default so no existing result moves.
-        normed_q = self.ln1(q_emb)
-        normed_k = self.ln1(k_emb) if norm_kv else k_emb
-        normed_v = self.ln1(v_emb) if norm_kv else v_emb
-        attn_out = self.cross_attn(normed_q, normed_k, normed_v, mask, causality, time_delta=time_delta)
+    def forward(self, q_emb, k_emb, v_emb, mask=None, causality=False, time_delta=None):
+        # Pre-norm on the query; K and V stay at the raw embedding scale
+        attn_out = self.cross_attn(self.ln1(q_emb), k_emb, v_emb, mask, causality, time_delta=time_delta)
         q_emb = q_emb + self.dropout(attn_out)
 
         # Feed-forward with pre-norm
@@ -327,7 +303,6 @@ class STEER(BaseModel, BPRLossMixin):
             self.d_model,
             features=self.t_mode,
             cyclic=self.t_cyclic,
-            uniform=getattr(args, 'uniform_routing', False)
         )
 
         # Item feature buffers
@@ -383,29 +358,12 @@ class STEER(BaseModel, BPRLossMixin):
         all_emb = self.get_base_embeddings()
         base_emb = F.embedding(seq, all_emb) * self.emb_scale  # [batch, seq_len, d_model]
 
-        # Position embeddings
-        if not getattr(self.args, 'no_pos', False):
-            positions = torch.arange(1, seq_len + 1, device=seq.device).unsqueeze(0).expand(batch_size, -1)
-            positions = positions * mask.long()
-            pos_enc = self.pos_emb(positions)
-
-            # Determine which components get position
-            add_all = getattr(self.args, 'add_pos_all', False)
-            pos_q = add_all or getattr(self.args, 'add_pos_q', False)
-            pos_k = add_all or getattr(self.args, 'add_pos_k', False)
-            pos_v = add_all or getattr(self.args, 'add_pos_v', False)
-
-            # Default: Q only (when no flags set)
-            if not (pos_q or pos_k or pos_v):
-                pos_q = True
-
-            q_emb = base_emb + pos_enc if pos_q else base_emb.clone()
-            k_emb = base_emb + pos_enc if pos_k else base_emb.clone()
-            v_emb = base_emb + pos_enc if pos_v else base_emb.clone()
-        else:
-            q_emb = base_emb
-            k_emb = base_emb.clone()
-            v_emb = base_emb.clone()
+        # Position embeddings, added to the query stream only
+        positions = torch.arange(1, seq_len + 1, device=seq.device).unsqueeze(0).expand(batch_size, -1)
+        positions = positions * mask.long()
+        q_emb = base_emb + self.pos_emb(positions)
+        k_emb = base_emb.clone()
+        v_emb = base_emb.clone()
 
         # Encode all temporal features
         all_encodings = {}
@@ -452,58 +410,21 @@ class STEER(BaseModel, BPRLossMixin):
             cyclic_enc = self.temporal_encoder.encode_cyclic(t_interaction, self.t_cyclic)
             all_encodings.update(cyclic_enc)
 
-        # Route features to Q, K, V (learnable scale to match item embedding magnitude)
+        # Route features to Q, K, V
         if all_encodings:
             q_temp, k_temp, v_temp = self.temporal_router.route_features(all_encodings)
             q_emb = q_emb + q_temp
             k_emb = k_emb + k_temp
             v_emb = v_emb + v_temp
 
-        # Apply dropout.
-        #
-        # share_drop=False (default, = every published number) drops only the QUERY stream. At the
-        # dropout=0.6 that validation selected on Steam that is a large regularisation asymmetry: the
-        # keys and values the model attends over are never dropped at all, so the K/V path sees a
-        # fully-deterministic input while the query path sees 60% of its units zeroed.
-        # share_drop=True applies ONE dropout mask to the shared stream before it is split into Q/K/V,
-        # which is what SASRec does (`seq_emb = self.emb_dropout(seq_emb)` on the single stream).
-        if getattr(self.args, 'share_drop', False):
-            # ONE realised mask, applied to all three streams. Note this shares the MASK, not the
-            # tensor: when temporal features are active q/k/v hold different content (the router sends
-            # each feature to one of them), and collapsing them to a single tensor would silently
-            # destroy the routing. Sharing the mask reproduces SASRec's single-stream dropout in the
-            # tmode='' case, where q/k/v are identical copies, without changing what routing means.
-            p = float(self.emb_dropout.p)
-            if self.training and p > 0:
-                keep = torch.empty_like(q_emb).bernoulli_(1.0 - p) / (1.0 - p)
-                q_emb, k_emb, v_emb = q_emb * keep, k_emb * keep, v_emb * keep
-            q_emb = q_emb * mask.unsqueeze(-1)
-            k_emb = k_emb * mask.unsqueeze(-1)
-            v_emb = v_emb * mask.unsqueeze(-1)
-        else:
-            q_emb = self.emb_dropout(q_emb) * mask.unsqueeze(-1)
-            k_emb = k_emb * mask.unsqueeze(-1)
-            v_emb = v_emb * mask.unsqueeze(-1)
+        # Dropout on the query stream only
+        q_emb = self.emb_dropout(q_emb) * mask.unsqueeze(-1)
+        k_emb = k_emb * mask.unsqueeze(-1)
+        v_emb = v_emb * mask.unsqueeze(-1)
 
-        # Cross-attention blocks.
-        #
-        # NOTE ON kv_refresh (default False = the behaviour every published number was produced with):
-        # k_emb/v_emb are built ONCE from the layer-0 embeddings and passed unchanged into every block,
-        # so only the query stream deepens. With blocks=2 the second block attends to the SAME layer-0
-        # keys and values as the first -- two passes of cross-attention into a static memory, which is
-        # strictly less expressive than a 2-layer transformer. SASRec instead feeds its updated hidden
-        # state back in as Q, K and V at every layer (src/models/sasrec.py: `seq_emb = block(seq_emb)`).
-        # kv_refresh=True restores that: after each block the updated query stream becomes the next
-        # block's keys and values. Left OFF by default so this flag cannot silently change any existing
-        # result; it is switched on explicitly by diagnostic arms.
-        refresh = getattr(self.args, 'kv_refresh', False)
-        norm_kv = getattr(self.args, 'norm_kv', False)
+        # K and V stay at the layer-0 embeddings; only the query stream deepens
         for block in self.blocks:
-            q_emb = block(q_emb, k_emb, v_emb, mask=mask, causality=True, norm_kv=norm_kv,
-                          time_delta=time_delta)
-            if refresh:
-                k_emb = q_emb * mask.unsqueeze(-1)
-                v_emb = k_emb
+            q_emb = block(q_emb, k_emb, v_emb, mask=mask, causality=True, time_delta=time_delta)
 
         return self.ln_final(q_emb)
 
@@ -549,6 +470,3 @@ class STEER(BaseModel, BPRLossMixin):
         """Get item embeddings for candidate scoring."""
         return self.get_base_embeddings()
 
-    def get_routing_weights(self):
-        """Get current routing weights for visualization."""
-        return self.temporal_router.get_routing_weights()

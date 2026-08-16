@@ -7,7 +7,7 @@ README points to.
 
 | Model | Source |
 |---|---|
-| Baselines (Caser, SASRec, TiSASRec, GRU4Rec, LightGCN, DiffRec, PrepRec, GLINT-RU, TALE, RoTE) | `best_configs.py` (the exact benchmark commands) |
+| Baselines (Caser, SASRec, TiSASRec, LightGCN, DiffRec, PrepRec, GLINT-RU, TALE, RoTE) | `best_configs.py` (the exact benchmark commands) |
 | SASRec validation-selected winners (Table 2 rows and the portability rerun) | `FLAGS` dict in `candidate/scripts/sasrec_portability.py` |
 | STEER per-dataset tuned configs | `TUNED` (SASRec-protocol) and `TUNED_STEER` dicts in `candidate/scripts/cross_domain_true.py` |
 | Candidate side (window and gate grids, combiner protocol) | `candidate/scripts/main_table.py` and `candidate/scripts/ramsh.py` (window grid {7,14,30,60,90,180,365} days, tau_EB grid {0,1,5,20,100}, late-validation slice 92.5–95%) |
