@@ -122,8 +122,7 @@ def main():
     parser.add_argument('--dropout', type=float, default=0.5)
     parser.add_argument('--attn_dropout', type=float, default=0.5)
     parser.add_argument('--layer_norm_eps', type=float, default=1e-12)
-    parser.add_argument('--loss', type=str, default='bpr', choices=['bpr', 'ce'],
-                        help='Loss function: bpr or ce')
+    parser.add_argument('--loss', type=str, default='bpr', choices=['bpr', 'ce'], help='Loss function: bpr or ce')
 
     # Training
     parser.add_argument('--epochs', type=int, default=200)
@@ -133,12 +132,9 @@ def main():
     parser.add_argument('--eval_every', type=int, default=5)
     parser.add_argument('--patience', type=int, default=20)
     parser.add_argument('--warmup', type=int, default=10)
-    parser.add_argument('--compile', action='store_true',
-                        help='Use torch.compile() for PyTorch 2.0+ speedup')
-    parser.add_argument('--num_workers', type=int, default=4,
-                        help='Number of DataLoader workers')
-    parser.add_argument('--no_amp', action='store_true',
-                        help='Disable automatic mixed precision')
+    parser.add_argument('--compile', action='store_true', help='Use torch.compile() for PyTorch 2.0+ speedup')
+    parser.add_argument('--num_workers', type=int, default=4, help='Number of DataLoader workers')
+    parser.add_argument('--no_amp', action='store_true', help='Disable automatic mixed precision')
     parser.add_argument('--seed', type=int, default=42)
 
     args = parser.parse_args()

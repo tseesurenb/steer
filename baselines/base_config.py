@@ -16,8 +16,7 @@ def add_common_args(parser):
     # Data
     parser.add_argument('--dataset', type=str, default='ml-1m')
     parser.add_argument('--data_dir', type=str, default=_DEFAULT_DATA_DIR)
-    parser.add_argument('--split', type=int, nargs=3, default=[90, 5, 5],
-                        help='Train/val/test split percentages (must sum to 100)')
+    parser.add_argument('--split', type=int, nargs=3, default=[90, 5, 5], help='train/val/test percentages')
 
     # Model (standardized for fair comparison)
     parser.add_argument('--dim', type=int, default=64, help='Embedding dimension')
@@ -30,23 +29,17 @@ def add_common_args(parser):
     parser.add_argument('--dropout', type=float, default=0.1)
     parser.add_argument('--maxlen', type=int, default=100)
     parser.add_argument('--eval_every', type=int, default=5)
-    # Global warmup: minimum epoch eligible for best-val checkpoint selection. Default 0 preserves the
-    # published behaviour (each baseline takes its best checkpoint whenever it occurs -- DiffRec may peak
-    # in a few epochs, SASRec peaks early on sparse data). Set >0 to measure the effect of the rule our
-    # own pipeline applies to STEER. GLINT-RU and TiM4Rec define their own --warmup and are unaffected.
-    parser.add_argument('--warmup', type=int, default=0,
-                        help='Min epoch eligible for best-val checkpoint selection (0 = no restriction)')
+    # Default 0 = each baseline takes its best-validation checkpoint whenever it occurs.
+    parser.add_argument('--warmup', type=int, default=0, help='min epoch eligible for checkpoint selection')
     parser.add_argument('--seed', type=int, default=42)
     parser.add_argument('--runs', type=int, default=1, help='Number of runs for benchmark')
 
     # Device
-    parser.add_argument('--device', type=str, default='auto',
-                        choices=['auto', 'cpu', 'cuda', 'mps'])
+    parser.add_argument('--device', type=str, default='auto', choices=['auto', 'cpu', 'cuda', 'mps'])
 
     # Logging
     parser.add_argument('--wandb', action='store_true', help='Enable wandb logging')
-    parser.add_argument('--wandb_project', type=str, default=None,
-                        help='Wandb project name (default: baselines_MMDD)')
+    parser.add_argument('--wandb_project', type=str, default=None)
 
 
 # =============================================================================
@@ -100,8 +93,7 @@ def add_glintru_args(parser):
     parser.add_argument('--n_heads', type=int, default=2)
     parser.add_argument('--attn_dropout', type=float, default=0.5)
     parser.add_argument('--layer_norm_eps', type=float, default=1e-12)
-    parser.add_argument('--loss', type=str, default='bpr', choices=['bpr', 'ce'],
-                        help='Loss function: bpr (BPR loss) or ce (CrossEntropy)')
+    parser.add_argument('--loss', type=str, default='bpr', choices=['bpr', 'ce'])
     parser.add_argument('--patience', type=int, default=20)
     parser.add_argument('--warmup', type=int, default=10, help='Min epochs before checkpoint selection')
 
@@ -133,23 +125,19 @@ def add_tim4rec_args(parser):
 
 def add_diffrec_args(parser):
     """DiffRec: Diffusion Recommender Model (SIGIR'23)."""
-    parser.add_argument('--dims', type=int, nargs='+', default=[300],
-                        help='Hidden dimensions for DNN')
+    parser.add_argument('--dims', type=int, nargs='+', default=[300], help='DNN hidden dimensions')
     parser.add_argument('--emb_size', type=int, default=10, help='Timestep embedding size')
     parser.add_argument('--norm', action='store_true', help='Normalize input')
     # Diffusion parameters
     parser.add_argument('--steps', type=int, default=5, help='Diffusion steps')
-    parser.add_argument('--noise_schedule', type=str, default='linear-var',
-                        choices=['linear', 'linear-var', 'cosine', 'binomial'])
+    parser.add_argument('--noise_schedule', type=str, default='linear-var', choices=['linear', 'linear-var', 'cosine', 'binomial'])
     parser.add_argument('--noise_scale', type=float, default=0.1)
     parser.add_argument('--noise_min', type=float, default=0.0001)
     parser.add_argument('--noise_max', type=float, default=0.02)
     parser.add_argument('--sampling_noise', action='store_true', help='Add noise during sampling')
-    parser.add_argument('--sampling_steps', type=int, default=0,
-                        help='Sampling steps (0 = use training steps)')
+    parser.add_argument('--sampling_steps', type=int, default=0, help='0 = use training steps')
     parser.add_argument('--reweight', action='store_true', help='Reweight loss')
-    parser.add_argument('--mean_type', type=str, default='x0', choices=['x0', 'eps'],
-                        help='Model predicts x0 or epsilon')
+    parser.add_argument('--mean_type', type=str, default='x0', choices=['x0', 'eps'])
 
 
 def add_tgcl4sr_args(parser):

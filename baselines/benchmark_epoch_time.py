@@ -792,13 +792,10 @@ MODEL_RUNNERS = {
 
 def main():
     parser = argparse.ArgumentParser(prog="Time Analysis")
-    parser.add_argument('--dataset', type=str, default='ml-1m',
-                        choices=['ml-1m', 'aws-beauty', 'aws-health'])
+    parser.add_argument('--dataset', type=str, default='ml-1m', choices=['ml-1m', 'aws-beauty', 'aws-health'])
     parser.add_argument('--data_dir', type=str, default=_DEFAULT_DATA_DIR)
-    parser.add_argument('--models', type=str, nargs='+', default=None,
-                        help='Models to test (default: all)')
-    parser.add_argument('--exclude', type=str, nargs='+', default=[],
-                        help='Models to exclude')
+    parser.add_argument('--models', type=str, nargs='+', default=None, help='Models to test (default: all)')
+    parser.add_argument('--exclude', type=str, nargs='+', default=[], help='Models to exclude')
 
     args = parser.parse_args()
     device = get_device()

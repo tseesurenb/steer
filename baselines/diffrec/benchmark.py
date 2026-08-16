@@ -30,12 +30,10 @@ def get_config():
     # Data
     parser.add_argument('--dataset', type=str, default='ml-1m')
     parser.add_argument('--data_dir', type=str, default=_DEFAULT_DATA_DIR)
-    parser.add_argument('--split', type=int, nargs=3, default=[90, 5, 5],
-                        help='Train/val/test split percentages (must sum to 100)')
+    parser.add_argument('--split', type=int, nargs=3, default=[90, 5, 5], help='Train/val/test split percentages (must sum to 100)')
 
     # Model architecture
-    parser.add_argument('--dims', type=int, nargs='+', default=[300],
-                        help='Hidden dimensions for DNN')
+    parser.add_argument('--dims', type=int, nargs='+', default=[300], help='Hidden dimensions for DNN')
     parser.add_argument('--emb_size', type=int, default=10, help='Timestep embedding size')
     parser.add_argument('--norm', action='store_true', help='Normalize input')
     parser.add_argument('--dropout', type=float, default=0.0)
