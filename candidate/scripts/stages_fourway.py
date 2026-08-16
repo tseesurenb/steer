@@ -27,9 +27,6 @@ those differences now isolates exactly one thing, which is the property the curr
 The two backbones are shared between rows: row 1 and row 3 use the SAME trained model, as do rows 2
 and 4, so the candidate side is the only difference within each pair and the backbone cache is hit
 twice per seed rather than trained twice.
-
-Usage:
-    python candidate/scripts/stages_fourway.py --dataset 30m --seeds 10 --device cuda
 """
 import argparse
 import json

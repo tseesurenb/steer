@@ -21,10 +21,6 @@ split as a sanity check.
 
 Timestamps are raw Unix seconds: modules/temporal_decomposition.py divides by 86400 internally, so gold
 column 3 is fed through unchanged.
-
-Usage:
-    python baselines/rote/benchmark.py --dataset aws-health --runs 10 --variant rote
-    python baselines/rote/benchmark.py --dataset aws-health --runs 10 --variant sasrec
 """
 import argparse
 import os

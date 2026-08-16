@@ -21,9 +21,6 @@ is identical to its source row -- so a future edit that starts "improving" the c
 Item IDs are NOT remapped. Items left with no interactions simply stop appearing, which keeps the ID
 space aligned with item_features.txt; this matches how beauty/health already behave (they carry large
 catalogues with many items unseen in training, and the pipeline drops cold items from val/test).
-
-Usage:
-    python data/prep/subsample_users.py --src steam --dst steam20 --frac 0.20 --seed 0
 """
 import argparse
 import os

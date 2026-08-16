@@ -1,10 +1,6 @@
 """GRU4Rec: Session-based Recommendations with Recurrent Neural Networks.
 
 Reference: Hidasi et al., ICLR 2016
-
-Usage:
-    python main.py --dataset ml-1m --epochs 200
-    python main.py --dataset ml-1m --epochs 200 --wandb
 """
 import os
 import torch

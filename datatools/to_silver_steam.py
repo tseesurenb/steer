@@ -29,9 +29,6 @@ Output format matches every other silver file:
 Item dynamics are computed from the TRAIN window and BEFORE the user-core filter, so that an item's
 history is not thinned by removing light users (the k-core artefact) -- same convention as
 to_silver_aws_beauty.py.
-
-Usage:
-    python data/prep/to_silver_steam.py --user_core 20
 """
 import argparse
 import ast

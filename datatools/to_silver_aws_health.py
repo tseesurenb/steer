@@ -18,10 +18,6 @@ IMPORTANT: Item dynamics (first_ts, cumulative_count) are computed from
 TRAIN portion only (first 90% by time) to avoid data leakage.
 
 Default: 2020-2022, 20-core user filter, 90% train split
-
-Usage:
-    python to_silver_aws_health.py                         # Default
-    python to_silver_aws_health.py --user_core 10          # 10-core filter
 """
 
 import os

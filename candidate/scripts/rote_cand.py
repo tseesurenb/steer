@@ -12,8 +12,6 @@ run the published candidate side unchanged: single window from {7..365}d and tau
 Safety: asserts that RoTE's split (its own data.py) matches the load_gold split used to build
 the lifecycle features, user by user. Both read the byte-identical gold file (md5 verified),
 so item indices align by construction.
-
-Usage: python candidate/scripts/rote_cand.py --dataset 30m --seeds 10 --device cuda
 """
 import argparse
 import json

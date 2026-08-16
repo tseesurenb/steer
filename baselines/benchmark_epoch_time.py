@@ -1,11 +1,6 @@
 """Time Analysis: Compare training and test time across all baselines.
 
 Runs 1 epoch of training + test evaluation for each model.
-
-Usage:
-    python baselines/time_analysis.py --dataset ml-1m
-    python baselines/time_analysis.py --dataset aws-beauty
-    python baselines/time_analysis.py --dataset aws-health --epochs 3
 """
 import os
 import sys

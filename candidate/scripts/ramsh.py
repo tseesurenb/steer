@@ -19,8 +19,6 @@ Formulation (item j, scoring time t):
 
 beta is fit on the LATE validation slice only (the backbone's epoch/HP selection used the early slice), so the
 re-ranker never reuses the model-selection data. tau_EB is selected on that same late-val slice.
-
-Usage: python candidate/scripts/ramsh.py --dataset 30m --device mps --seeds 3
 """
 import os, sys, argparse, copy
 from collections import defaultdict

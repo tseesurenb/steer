@@ -1,10 +1,6 @@
 """TiSASRec: Time Interval Aware Self-Attentive Sequential Recommendation.
 
 Reference: Li et al., WSDM 2020
-
-Usage:
-    python main.py --dataset ml-1m --epochs 200
-    python main.py --dataset ml-1m --epochs 200 --wandb
 """
 import os
 import torch

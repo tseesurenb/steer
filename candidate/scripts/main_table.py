@@ -28,10 +28,6 @@ WHY A SINGLE WINDOW RATHER THAN THE 4-SCALE BANK
   Three of four datasets prefer the single window, its mechanism is not in question, and it avoids the
   unanswerable "why 7/30/90/365?". The bank is reported as an ABLATION (--bank multi) rather than as
   the method. The window is chosen on validation, never on test.
-
-Usage:
-  python candidate/scripts/main_table.py --dataset health --seeds 5 --device cuda
-  python candidate/scripts/main_table.py --dataset health --seeds 5 --device cuda --bank multi   # ablation
 """
 import argparse
 import json

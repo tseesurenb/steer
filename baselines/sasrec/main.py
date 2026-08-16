@@ -1,10 +1,6 @@
 """SASRec: Self-Attentive Sequential Recommendation.
 
 Reference: Kang & McAuley, ICDM 2018
-
-Usage:
-    python main.py --dataset ml-1m --epochs 200
-    python main.py --dataset ml-1m --epochs 200 --wandb
 """
 import os
 import torch

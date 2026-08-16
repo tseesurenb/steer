@@ -24,10 +24,6 @@ CORRECTNESS
 
 NOT CACHED: the score matrices. For beauty that is ~10k users x 182k items x 4B = 7.3 GB per seed.
 Recomputing scores from a cached checkpoint is a single forward pass -- cheap next to 150 epochs.
-
-Usage:
-    from backbone_cache import get_backbone
-    m, di, a = get_backbone('steer', 'beauty', 'aws-beauty', seed, cfg, epochs, tmode, dev, dpath)
 """
 import hashlib
 import json

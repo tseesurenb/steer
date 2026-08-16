@@ -1,11 +1,6 @@
 """
 Benchmark script for running experiments multiple times with different seeds.
 Reports mean ± std for publishing.
-
-Usage:
-    python src/benchmark.py --dataset ml-1m --runs 3
-    python src/benchmark.py --dataset ml-1m --runs 5 --t_mode fnAC_HWYM
-    python src/benchmark.py --model sasrec --dataset beauty --runs 5 --t_mode lnAC_WHYM
 """
 import os
 import sys

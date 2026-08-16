@@ -46,12 +46,6 @@ CAUSAL USE -- MANDATORY
 The file spans the FULL window (train + val + test days), because a candidate-side feature evaluated at
 scoring time `c` legitimately sees every event with `t < c`. Consumers MUST slice `day < (c - day0)/86400`.
 Reading the whole row would leak the future. `scripts/true_dynamics.py` does the slicing correctly.
-
-Usage:
-  python data/prep/extract_true_dynamics.py --dataset aws-beauty \
-      --raw data/bronze/amz2023/Beauty_and_Personal_Care.jsonl.gz
-  python data/prep/extract_true_dynamics.py --dataset aws-health \
-      --raw data/bronze/amz2023/Health_and_Household.jsonl.gz
 """
 import os, sys, json, gzip, argparse
 from datetime import datetime

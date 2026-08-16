@@ -1,10 +1,6 @@
 """TALE: Temporal Linear Item-Item Model for Sequential Recommendation.
 
 Reference: WSDM 2025
-
-Usage:
-    python main.py --dataset ml-1m
-    python main.py --dataset aws-beauty --min_count 5
 """
 import random
 import numpy as np

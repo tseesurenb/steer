@@ -7,9 +7,6 @@ Output: gold/{dataset}_u{k}/{dataset}_u{k}-time.txt
 
 Preserves pre-computed Count and Age values (computed from full data).
 Reindexes users and items to be contiguous (1 to N).
-
-Usage:
-    python filter_gold.py aws-health_2020-2023 --user_core 20
 """
 
 import os

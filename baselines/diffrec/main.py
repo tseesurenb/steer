@@ -1,10 +1,6 @@
 """DiffRec: Diffusion Recommendation.
 
 Reference: Wang et al., SIGIR 2023
-
-Usage:
-    python main.py --dataset ml-1m --epochs 200
-    python main.py --dataset ml-1m --epochs 200 --wandb
 """
 import os
 import torch

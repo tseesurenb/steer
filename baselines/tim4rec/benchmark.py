@@ -1,8 +1,4 @@
 """TiM4Rec Benchmark: Run multiple times with different seeds.
-
-Usage:
-    python benchmark.py --dataset ml-1m --runs 5
-    python benchmark.py --dataset aws-beauty --runs 5 --epochs 200
 """
 import os
 import sys

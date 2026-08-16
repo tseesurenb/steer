@@ -11,8 +11,6 @@ Reports seed-level ΔNDCG@10 vs plain SASRec (beta=0) + paired significance.
 
 If recentW beats static AND beats plain SASRec -> item-global DYNAMIC signal is real
 -> SASRec can be beaten, and building the full temporal model is worth it.
-
-Usage: python candidate/scripts/rerank_diagnostic.py --dataset 30m --device mps --seeds 3
 """
 import os, sys, argparse, copy
 import numpy as np, torch

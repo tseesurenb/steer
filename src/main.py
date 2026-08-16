@@ -1,10 +1,5 @@
 """
 STEER: Two-Clock Temporal Modeling for Sequential Recommendation.
-
-Usage:
-    python src/main.py --dataset ml-1m --epochs 200
-    python src/main.py --dataset ml-1m --t_mode fnAC_HWYM
-    python src/main.py --model sasrec --dataset beauty --t_mode lnAC_WHYM
 """
 import os
 import sys

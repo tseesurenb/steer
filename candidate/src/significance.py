@@ -6,11 +6,6 @@ Wilcoxon signed-rank test when scipy is available.
 
 A "clear win" for A over B on a metric = the paired-bootstrap CI on the mean difference
 excludes zero (and lies above it). This is the verdict engine for the design-space study.
-
-Usage:
-    from significance import paired_bootstrap
-    res = paired_bootstrap(pu_A, pu_B, metric='ndcg@10')
-    print(res['mean_diff'], res['ci'], res['significant'])
 """
 import numpy as np
 

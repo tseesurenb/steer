@@ -20,9 +20,6 @@ survives, the gain was static popularity wearing a temporal costume.
 The per-item scale correction alpha is computed from the REAL data and held fixed across arms. It
 converts observed counts to true ones and is not a temporal quantity; letting it move with the
 shuffle would change two things at once.
-
-Usage:
-    python candidate/scripts/shuffle_control_ramsh.py --dataset health --seeds 3 --device cuda
 """
 import argparse
 import os

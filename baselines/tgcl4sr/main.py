@@ -1,13 +1,6 @@
 """TGCL4SR: Temporal Graph Contrastive Learning for Sequential Recommendation.
 
 Reference: AAAI 2024
-
-Usage:
-    # First, preprocess to cache subgraphs (run once):
-    python preprocess.py --dataset ml-1m --num_samples 10
-
-    # Then train with cached subgraphs (5-10x faster):
-    python main.py --dataset ml-1m --epochs 200 --use_cache
 """
 import torch
 import random

@@ -2,9 +2,6 @@
 
 Note: TALE is a non-neural method, so results may vary only due to
       random sampling in evaluation (if any).
-
-Usage:
-    python benchmark.py --dataset ml-1m --runs 3
 """
 import sys
 import os

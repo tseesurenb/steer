@@ -1,10 +1,6 @@
 """GLINT-RU: Gated Lightweight Intelligent Recurrent Units for Sequential Recommendation.
 
 Reference: Zhang et al., KDD 2025
-
-Usage:
-    python main.py --dataset ml-1m --epochs 200
-    python main.py --dataset aws-beauty --epochs 200 --wandb
 """
 import os
 import sys

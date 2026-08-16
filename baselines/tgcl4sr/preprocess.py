@@ -1,8 +1,5 @@
 """TGCL4SR Preprocessing: Pre-sample subgraphs for faster training.
 
-Usage:
-    python preprocess.py --dataset ml-1m --num_samples 50 --workers 32
-
 This pre-samples subgraph pairs for each training sequence and caches them
 to disk, avoiding expensive dynamic sampling during training.
 """

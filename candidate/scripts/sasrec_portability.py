@@ -5,8 +5,6 @@ Replaces the earlier main_table.py-path SASRec rows, whose base numbers came fro
 different tuned configuration and evaluation path and therefore disagreed with Table 2
 Base rows here must reproduce Table 2's
 SASRec values by construction, exactly as the RoTE rows already do via their own adapter.
-
-Usage: python candidate/scripts/sasrec_portability.py --dataset 30m --seeds 10 --device cuda
 """
 import argparse
 import copy

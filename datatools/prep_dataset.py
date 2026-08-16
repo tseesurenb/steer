@@ -2,10 +2,6 @@
 """
 Unified preprocessing script for all datasets.
 Supports different filtering modes: ui10, ui20, u20, etc.
-
-Usage:
-    python prep_dataset.py --dataset aws-beauty --filter u20
-    python prep_dataset.py --dataset yelp --filter ui10
 """
 
 import os

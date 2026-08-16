@@ -1,7 +1,4 @@
 """TGCL4SR Benchmark: Run multiple experiments with different seeds.
-
-Usage:
-    python benchmark.py --dataset ml-1m --runs 3
 """
 import sys
 import os

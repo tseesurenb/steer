@@ -6,9 +6,6 @@ Generates aws-beauty-time.txt with temporal and popularity features.
 Input:  raw/aws-beauty/Beauty_and_Personal_Care.jsonl
 Output: prep/aws-beauty/aws-beauty-time.txt
 
-Usage:
-    python prep_aws_beauty.py --user_core 50  # User 50-core, no item filtering
-
 Output format (6 columns, space-separated):
     UserID ItemID Timestamp FirstTimestamp ItemPopularitySoFar Decay
 """

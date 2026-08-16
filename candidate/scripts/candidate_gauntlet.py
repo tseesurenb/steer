@@ -18,7 +18,6 @@ Decision:
   gains vanish / coverage+tail collapse -> Outcome C
 
 Causal: all item features use only interactions with t < cutoff (val_cut / test_cut).
-Usage: python candidate/scripts/candidate_gauntlet.py --dataset 30m --device mps --seeds 3
 """
 import os, sys, argparse, copy
 import numpy as np, torch

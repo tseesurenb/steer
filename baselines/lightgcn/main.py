@@ -1,9 +1,6 @@
 """LightGCN: Simplifying and Powering Graph Convolution Network for Recommendation.
 
 Reference: He et al., SIGIR 2020
-
-Usage:
-    python main.py --dataset ml-1m --epochs 200
 """
 import torch
 import random

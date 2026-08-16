@@ -14,10 +14,6 @@ Follows the project's preprocessing principles EXACTLY (data/preprocessing.md):
   5. write gold: `UserID ItemID Timestamp CumulativeCount Age` + item_features.txt
 
 Note: Amazon-2023 timestamps are in MILLISECONDS; we convert to seconds to match the existing gold format.
-
-Usage:
-  python data/prep/reprep_amazon2023.py --infile data/bronze/aws-health-2023/Health_and_Personal_Care.jsonl.gz \
-      --name health2023 --cores 0 5 10 20 --start_year 2020 --end_year 2022
 """
 import os, sys, json, gzip, argparse
 from collections import defaultdict

@@ -1,9 +1,5 @@
 """Shared configuration for all baseline models.
 
-Usage (from within a baseline folder):
-    from base_config import get_config
-    args = get_config('sasrec')  # or 'caser', 'gru4rec', etc.
-
 Each baseline's config.py is a thin wrapper that calls get_config with the model name.
 """
 import os

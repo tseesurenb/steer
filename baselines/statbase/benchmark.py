@@ -7,10 +7,6 @@ training -- so a single run is the complete result, exactly as for TALE.
 RecentPop's window is selected on VALIDATION from the same grid the candidate side uses, and the
 selected window is then evaluated once on test. No statistic is ever computed from val or test data;
 only the choice of window uses validation.
-
-Usage:
-    python baselines/statbase/benchmark.py --dataset aws-health --model recentpop
-    python baselines/statbase/benchmark.py --dataset aws-health --model all
 """
 import argparse
 import os

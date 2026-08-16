@@ -13,8 +13,6 @@ that is important to know.
 All features are strictly causal (events with t < cutoff only), matching the main protocol. These are
 deterministic given the data -- no trainable parameters, so results are identical across seeds and are
 reported without a std, exactly as v1 reported TALE.
-
-Usage: python baselines/poprec/benchmark.py --dataset aws-health --device cuda
 """
 import argparse
 import os

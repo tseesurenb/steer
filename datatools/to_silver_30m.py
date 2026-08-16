@@ -17,10 +17,6 @@ Steps:
 2. Compute item features from train portion
 3. Apply user/item core filters
 4. Output silver format (4 columns)
-
-Usage:
-    python to_silver_30m.py
-    python to_silver_30m.py --user_core 30 --item_core 150
 """
 
 import os

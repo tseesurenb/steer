@@ -23,8 +23,6 @@ Arms (single-window features: F columns = [log_static, log_c{w}d, staleness, age
   +gc               score + g_j log c_j(tau)              (gated demand, w and tau_EB tuned)
   +logn+stale       score + [log n_j, s_j]                (no-demand foil)
   full              score + [log n, g log c, s, a]        (published candidate side, reproduced)
-
-Usage: python candidate/scripts/simple_reranker.py --dataset 30m --seeds 10 --device cuda
 """
 import argparse
 import json

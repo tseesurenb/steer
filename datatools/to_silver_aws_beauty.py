@@ -15,10 +15,6 @@ Output format for aws-beauty_item_features.txt:
 Flow: Time filter -> Sort -> Split (90% train) -> Compute item features -> User core
 
 Default: 2020-2022, 20-core user filter, 90% train split
-
-Usage:
-    python to_silver_aws_beauty.py
-    python to_silver_aws_beauty.py --user_core 10
 """
 
 import os

@@ -1,8 +1,4 @@
 """SASRec Benchmark: Run multiple experiments with different seeds.
-
-Usage:
-    python benchmark.py --dataset ml-1m --runs 3
-    python benchmark.py --dataset aws-beauty --runs 5 --epochs 300
 """
 import sys
 import os

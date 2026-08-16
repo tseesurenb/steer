@@ -6,10 +6,6 @@ Generates aws-health-time.txt with temporal and popularity features.
 Input:  raw/aws-health/Health_and_Household.jsonl
 Output: prep/aws-health/aws-health-time.txt
 
-Usage:
-    python prep_aws_health.py --user_core 30  # User 30-core, no item filtering
-    python prep_aws_health.py --user_core 50  # User 50-core, no item filtering
-
 Output format (6 columns, space-separated):
     UserID ItemID Timestamp FirstTimestamp ItemPopularitySoFar Decay
 """

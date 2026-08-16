@@ -20,7 +20,6 @@ Also reports, for the val-selected window, the leave-one-out feature importance,
 WHICH features matter per domain (music: rec30 + static; e-commerce: ?).
 
 Uses the per-domain TUNED SASRec config (fair baseline). Full-ranking NDCG@10, leakage-safe (t'<cutoff).
-Usage: python candidate/scripts/cross_domain_true.py --dataset health --device mps --seeds 3
 """
 import os, sys, argparse, copy
 from collections import defaultdict

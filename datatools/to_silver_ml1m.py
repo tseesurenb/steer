@@ -14,9 +14,6 @@ Output format for ml-1m_item_features.txt:
 
 Flow: Load -> Sort -> Split (90% train) -> Compute item features from train
 (No time filter, no user core - ML-1M is already clean)
-
-Usage:
-    python to_silver_ml1m.py
 """
 
 import os

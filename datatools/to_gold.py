@@ -22,12 +22,6 @@ Applies:
 The silver file already contains CumulativeCount computed from train data.
 The item_features file contains first_ts computed from train data.
 Age = timestamp - first_ts (for items seen in train, else 0).
-
-Usage:
-    python to_gold.py ml-1m
-    python to_gold.py aws-beauty
-    python to_gold.py aws-health
-    python to_gold.py 30m
 """
 
 import os
