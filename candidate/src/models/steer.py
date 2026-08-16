@@ -1,8 +1,9 @@
-"""STEER: Selective Temporal Expert Routing for Sequential Recommendation.
+"""STEER backbone: causal Transformer over the user's ordered history with
+temporal feature enrichment.
 
-Key Innovation: Top-1 routing of temporal features to Q, K, V paths.
-Each feature learns to route to exactly one of Q, K, or V using hard routing
-with straight-through estimator for gradient flow.
+Each temporal feature is encoded independently and assigned to one of the
+Q, K, or V attention paths by a learned hard assignment (straight-through
+gradient).
 
 Features (9 total):
 - Static: f (t_first), l (t_last), n (n_users)
@@ -342,9 +343,10 @@ class CrossAttentionBlockSeparateKV(nn.Module):
 
 
 class STEER(BaseModel, BPRLossMixin):
-    """STEER: Selective Temporal Expert Routing.
+    """STEER backbone.
 
-    All temporal features are encoded, then routed to Q, K, V via top-1 routing.
+    All temporal features are encoded, then each is assigned to one of the
+    Q, K, V attention paths by a learned hard assignment.
     """
 
     def __init__(self, num_items, args):

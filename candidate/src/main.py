@@ -1,5 +1,5 @@
 """
-STEER: Selective Temporal Expert Routing for Sequential Recommendation.
+STEER: Two-Clock Temporal Modeling for Sequential Recommendation.
 
 Usage:
     python src/main.py --dataset ml-1m --epochs 200
