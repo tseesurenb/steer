@@ -7,8 +7,7 @@ table and figure in the paper.
 
 The item clock reads three lifecycle signals per candidate at prediction time:
 `x_j(tau) = [log n_j, g_j log c_j(tau), a_j]` -- lifetime demand, gated decayed demand,
-and age. Staleness was dropped after the feature ablation (paper Table 6): removing it is
-statistically indistinguishable on every dataset in both directions.
+and age.
 
 ## Layout
 

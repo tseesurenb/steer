@@ -20,11 +20,7 @@ def _fit_len(v, n):
 
 
 def multiscale_features(item_times, alpha, ni, cutoff, scales=None, dyn=None):
-    """[ni+1, F] causal features at `cutoff`: log static, log decayed counts per scale, age.
-
-    Staleness was dropped after the ablation in Table 6: removing it is statistically
-    indistinguishable on every dataset, in both the add-one and drop-one directions.
-    """
+    """[ni+1, F] causal features at `cutoff`: log static, log decayed counts per scale, age."""
     # `scales` must not default to the module global in the signature: a default argument binds at
     # definition time, so callers overriding SCALES would silently be ignored.
     if scales is None:

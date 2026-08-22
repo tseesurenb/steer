@@ -3,7 +3,7 @@ Table 3 -- pairwise significance of STEER against the strongest baseline
 Strongest baseline = highest test mean for that dataset and metric.
 Seed-matched comparisons use a two-tailed paired t-test; DiffRec's five seeds
 use Welch's unequal-variance t-test. No multiple-comparison correction.
-STEER uses three lifecycle features (staleness dropped, see Table 6). 10 seeds.
+STEER uses the three-feature item clock. 10 seeds.
 
 dataset  metric   baseline      test        STEER     base   delta        p  sig
 ML-1M    HR@10    DiffRec       welch      0.2994   0.2658   12.6%   0.0255  *

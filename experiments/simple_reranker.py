@@ -24,7 +24,7 @@ TAU_EB_GRID = [0.0, 1.0, 5.0, 20.0, 100.0]
 METRICS = ('hr@10', 'ndcg@10', 'hr@20', 'ndcg@20')
 
 # name -> (columns of the 4-col single-window F, does the demand column participate, gate tuned)
-# column indices: 0 log_static, 1 log_c, 2 age   (staleness dropped, see Table 6)
+# column indices: 0 log_static, 1 log_c, 2 age
 ARMS = [
     ('+logn',       [0],       False, False),
     ('+age',        [2],       False, False),
