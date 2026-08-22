@@ -109,14 +109,15 @@ STEER uses the three-feature item clock. Best per column in bold.
 
 STEER against the strongest baseline for that dataset and metric. Two-tailed
 t-test, paired where seed counts match, Welch for DiffRec. No correction.
-Check = significant improvement at p < 0.05, dash = not significant.
+Check = significant improvement at p < 0.05, dash = not significant. The
+p-value follows each mark.
 
 | Dataset | HR@10 | NDCG@10 | HR@20 | NDCG@20 |
 |---|---|---|---|---|
-| ML-1M | &check; | &check; | &check; | &check; |
-| 30Music | &check; | &check; | &check; | &check; |
-| Beauty | -- | -- | -- | -- |
-| Health | &check; | &check; | &check; | &check; |
+| ML-1M | &check; 0.0255 | &check; 0.0009 | &check; 0.0176 | &check; 0.0064 |
+| 30Music | &check; &lt;0.0001 | &check; &lt;0.0001 | &check; &lt;0.0001 | &check; &lt;0.0001 |
+| Beauty | -- 0.8110 | -- 0.1490 | -- 0.1893 | -- 0.8903 |
+| Health | &check; 0.0004 | &check; &lt;0.0001 | &check; &lt;0.0001 | &check; &lt;0.0001 |
 
 Per-comparison detail, including the strongest baseline, test type and exact
 p-values: `artifacts/significance/table3_significance.txt`.
