@@ -41,6 +41,7 @@ CFG = {  # baselines/best_configs.py, the configs behind Table 2's RoTE rows
     '30m':    dict(lr=0.000952, l2_decay=0.0,   dropout=0.5805, maxlen=200, epochs=200),
     'health': dict(lr=0.000563, l2_decay=0.01,  dropout=0.3182, maxlen=20,  epochs=200),
     'ml-1m':  dict(lr=0.000952, l2_decay=0.0,   dropout=0.5805, maxlen=200, epochs=200),
+    'beauty': dict(lr=0.000242, l2_decay=0.001, dropout=0.5873, maxlen=10,  epochs=200),
 }
 WINDOW_GRID = [7., 14., 30., 60., 90., 180., 365.]
 TAU_EB_GRID = [0.0, 1.0, 5.0, 20.0, 100.0]
@@ -70,6 +71,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dataset', default='30m', choices=list(CFG))
     ap.add_argument('--seeds', type=int, default=10)
+
+    ap.add_argument('--seed_start', type=int, default=42,
+
+                    help='first seed; use 47 to extend an existing 42-46 run to ten seeds')
     ap.add_argument('--device', default='cuda')
     ap.add_argument('--out', default='runs/rote_cand')
     a = ap.parse_args()
@@ -142,7 +147,7 @@ def main():
     print(f"\n[{a.dataset}] RoTE + candidate side, {a.seeds} seeds, tuned config {cfg}", flush=True)
     acc = defaultdict(lambda: defaultdict(list))
     picked = []
-    for s in range(42, 42 + a.seeds):
+    for s in range(a.seed_start, a.seed_start + a.seeds):
         rb.set_seed(s)
         rng = np.random.RandomState(s)
         margs = SimpleNamespace(device=dev, hidden_units=64, num_blocks=2, num_heads=1,

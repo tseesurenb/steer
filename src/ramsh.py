@@ -20,7 +20,11 @@ def _fit_len(v, n):
 
 
 def multiscale_features(item_times, alpha, ni, cutoff, scales=None, dyn=None):
-    """[ni+1, F] causal features at `cutoff`: log static, log decayed counts per scale, staleness, age."""
+    """[ni+1, F] causal features at `cutoff`: log static, log decayed counts per scale, age.
+
+    Staleness was dropped after the ablation in Table 6: removing it is statistically
+    indistinguishable on every dataset, in both the add-one and drop-one directions.
+    """
     # `scales` must not default to the module global in the signature: a default argument binds at
     # definition time, so callers overriding SCALES would silently be ignored.
     if scales is None:
@@ -31,15 +35,14 @@ def multiscale_features(item_times, alpha, ni, cutoff, scales=None, dyn=None):
         C = dyn.decayed(scales, cutoff)                      # [dyn.ni+1, len(scales)] TRUE decayed demand
         C = np.vstack([_fit_len(C[:, k], ni + 1) for k in range(C.shape[1])]).T
         tf, tl = (_fit_len(x, ni + 1) for x in dyn.first_last_before(cutoff))
-        stale = np.where(tl > 0, np.log1p((cutoff - tl) / DAY), 0.0)
         age = np.where(tf > 0, np.log1p((cutoff - tf) / DAY), 0.0)
-        F = np.column_stack([np.log1p(n_j), np.log1p(C), stale, age])
+        F = np.column_stack([np.log1p(n_j), np.log1p(C), age])
         F[0] = 0.0                                            # index 0 is the padding item
         R = C.sum(axis=1); R[0] = 0.0
-        names = ['log_static'] + [f'log_c{int(s)}d' for s in scales] + ['staleness', 'age']
+        names = ['log_static'] + [f'log_c{int(s)}d' for s in scales] + ['age']
         return F, names, R
 
-    F = np.zeros((ni + 1, 3 + len(scales)), dtype=np.float64)
+    F = np.zeros((ni + 1, 2 + len(scales)), dtype=np.float64)
     R = np.zeros(ni + 1)                      # effective recent evidence, for the EB gate
     for j in range(1, ni + 1):
         tt = item_times.get(j)
@@ -52,11 +55,10 @@ def multiscale_features(item_times, alpha, ni, cutoff, scales=None, dyn=None):
         dt = (cutoff - pre) / DAY
         cs = [a * np.exp(-dt / s).sum() for s in scales]
         n_j = a * len(pre)
-        stale = np.log1p((cutoff - pre[-1]) / DAY)
         age = np.log1p((cutoff - pre[0]) / DAY)
-        F[j] = [np.log1p(n_j)] + [np.log1p(c) for c in cs] + [stale, age]
+        F[j] = [np.log1p(n_j)] + [np.log1p(c) for c in cs] + [age]
         R[j] = float(np.sum(cs))
-    names = ['log_static'] + [f'log_c{int(s)}d' for s in scales] + ['staleness', 'age']
+    names = ['log_static'] + [f'log_c{int(s)}d' for s in scales] + ['age']
     return F, names, R
 
 
@@ -75,7 +77,7 @@ def gate_matrix(R, tau, n_feat, mode='recency', n_scales=None):
         return G
     if mode == 'all':
         G *= a[:, None]
-    else:                       # features are [log_static, log_c*, ..., staleness, age]
+    else:                       # features are [log_static, log_c*, ..., age]
         G[:, 1:1 + (n_scales if n_scales is not None else len(SCALES))] = a[:, None]
     return G
 

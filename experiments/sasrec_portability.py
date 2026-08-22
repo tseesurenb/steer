@@ -67,6 +67,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dataset', default='30m', choices=list(FOLDER))
     ap.add_argument('--seeds', type=int, default=10)
+
+    ap.add_argument('--seed_start', type=int, default=42,
+
+                    help='first seed; use 47 to extend an existing 42-46 run to ten seeds')
     ap.add_argument('--device', default='cuda')
     ap.add_argument('--out', default='runs/sasrec_portability')
     a = ap.parse_args()
@@ -111,7 +115,7 @@ def main():
     acc = {'base': {'ndcg@10': [], 'hr@10': []}, 'cand': {'ndcg@10': [], 'hr@10': []}}
     picked = []
     checked = False
-    for seed in range(42, 42 + a.seeds):
+    for seed in range(a.seed_start, a.seed_start + a.seeds):
         sb.set_seed(seed)
         train_loader, di = sa_loaders(sa)
         if not checked:

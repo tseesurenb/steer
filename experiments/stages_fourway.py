@@ -67,6 +67,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dataset', default='30m', choices=list(FOLDER))
     ap.add_argument('--seeds', type=int, default=10)
+
+    ap.add_argument('--seed_start', type=int, default=42,
+
+                    help='first seed; use 47 to extend an existing 42-46 run to ten seeds')
     ap.add_argument('--epochs', type=int, default=150)
     ap.add_argument('--device', default='cuda')
     ap.add_argument('--warmup', type=int, default=20)
@@ -148,7 +152,7 @@ def main():
     peruser = defaultdict(dict)          # peruser[row][seed] = {user: ndcg@10}
     picked = defaultdict(list)
     val_ndcg = defaultdict(list)         # val_ndcg[row][seed] = late-val ndcg@10 of the used setting
-    for s in range(42, 42 + a.seeds):
+    for s in range(a.seed_start, a.seed_start + a.seeds):
         cache = {}
         forced = None
         for tag, tmode, use_cand in rows:

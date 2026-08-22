@@ -36,6 +36,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dataset', default='health')
     ap.add_argument('--seeds', type=int, default=5)
+
+    ap.add_argument('--seed_start', type=int, default=42,
+
+                    help='first seed; use 47 to extend an existing 42-46 run to ten seeds')
     ap.add_argument('--device', default='cuda')
     ap.add_argument('--epochs', type=int, default=150)
     ap.add_argument('--bank', default='single', choices=['single', 'multi'])
@@ -127,7 +131,7 @@ def main():
     peruser = defaultdict(dict)                      # peruser[arm][seed] = {user: ndcg@10}
     picked = []
 
-    for s in range(42, 42 + a.seeds):
+    for s in range(a.seed_start, a.seed_start + a.seeds):
         for bb in (a.backbone,):
             m, di, ar = train_tuned_sasrec(a.dataset, folder, s, dev, dpath, a.epochs, bb,
                                            warmup=a.warmup)

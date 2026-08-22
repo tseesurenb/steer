@@ -19,9 +19,9 @@ GRAY, LAMBER, AMBER, INK, LINE = '#9AA3AA', '#D9A45B', '#BA7B23', '#12384F', '#C
 
 # NDCG@10: backbone, lifetime pop, decayed rule, STEER candidate-only  (verified artifacts)
 DATA = {
-    'ML-1M':   dict(backbone=0.0718, pop=0.0732, rule=0.0834, cand=0.0883),
-    '30Music': dict(backbone=0.0528, pop=0.0318, rule=0.0522, cand=0.0726),
-    'Health':  dict(backbone=0.0046, pop=0.0022, rule=0.0027, cand=0.0051),
+    'ML-1M':   dict(backbone=0.0718, pop=0.0732, rule=0.0834, cand=0.0866),
+    '30Music': dict(backbone=0.0528, pop=0.0318, rule=0.0522, cand=0.0728),
+    'Health':  dict(backbone=0.0046, pop=0.0022, rule=0.0027, cand=0.0052),
 }
 SCORERS = [('pop', 'lifetime popularity', GRAY),
            ('rule', 'decayed-demand rule', LAMBER),

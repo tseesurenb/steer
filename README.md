@@ -5,6 +5,11 @@ the user's ordered history (the user clock) with a serving-time re-ranker built 
 candidate item's own demand history (the item clock). This repository reproduces every
 table and figure in the paper.
 
+The item clock reads three lifecycle signals per candidate at prediction time:
+`x_j(tau) = [log n_j, g_j log c_j(tau), a_j]` -- lifetime demand, gated decayed demand,
+and age. Staleness was dropped after the feature ablation (paper Table 6): removing it is
+statistically indistinguishable on every dataset in both directions.
+
 ## Layout
 
 ```
@@ -60,7 +65,9 @@ Global chronological split 90/5/5 by timestamp. Cold items are dropped from vali
 and test. Training keeps the best-validation checkpoint by NDCG@10. Full ranking over
 the catalogue with train items masked. The test split is scored once per selected
 configuration. Metrics: HR@K, NDCG@K for K in {10, 20}, mean and standard deviation
-over 10 seeds (42 to 51) unless a table states otherwise.
+over 10 seeds (42 to 51) unless a table states otherwise. Every driver takes
+`--seed_start`, so an existing 42-46 run extends to ten seeds with `--seed_start 47`
+rather than recomputing the first five.
 
 ## Reproducing the paper
 
@@ -91,12 +98,12 @@ per dataset per seed, and never sees test.
 
 ### Table 3 (significance)
 
-The frozen per-comparison detail (strongest baseline per dataset and metric, raw and
-Holm-corrected p-values, test type) is `artifacts/significance/tableIII_significance.txt`.
-Seed-matched comparisons use a paired t-test, DiffRec's five seeds use Welch's t-test,
-and Holm correction is applied across the four datasets within each metric.
+The frozen per-comparison detail (strongest baseline per dataset and metric, p-value and
+test type) is `artifacts/significance/table3_significance.txt`. Seed-matched comparisons
+use a two-tailed paired t-test; DiffRec's five seeds use Welch's t-test. No
+multiple-comparison correction is applied.
 
-### Table 4 (portability of the item clock)
+### Table 7 (portability of the item clock)
 
 ```bash
 python experiments/sasrec_portability.py --dataset <ds> --seeds 10 --device cuda   # SASRec host
@@ -108,7 +115,7 @@ python experiments/rote_battery.py       --dataset <ds> --seeds 10 --device cuda
 configurations (its `FLAGS` dict), so its base rows reproduce Table 2. The battery runs
 the clock-only, locked-configuration, and timestamp-shuffle checks reported in the text.
 
-### Table 5 and Figure 3 (where the clock helps: four placements)
+### Table 4 and Figure 4 (where the clock helps: four placements)
 
 ```bash
 python experiments/stages_fourway.py --dataset <ds> --seeds 10 --device cuda
@@ -118,26 +125,26 @@ python experiments/fig_placement.py   # reads artifacts/placement/*.json
 The frozen per-dataset placement results used by the figure ship in
 `artifacts/placement/`.
 
-### Table 6 (timestamp-shuffle control)
+### Table 5 (timestamp-shuffle control)
 
 ```bash
 python experiments/shuffle_control_ramsh.py --dataset <ds> --seeds 10 --device cuda
 ```
 
-### Figure 4 (popularity-only control)
+### Figure 3 (popularity-only control)
 
 ```bash
 python experiments/pop_only_baseline.py --dataset <ds>
 python experiments/fig_poponly.py
 ```
 
-### Section 4.6 factorial ablation
+### Factorial ablation (appendix material)
 
 The full 2x2 factorial with confidence intervals ships as JSON in
 `artifacts/factorial/`. The arms are produced by `main_table.py` (candidate on and off)
 and the input-side toggle in the backbone (`--t_mode`).
 
-### Simple re-ranker decomposition (Section 4.5)
+### Table 6 (feature subsets on the candidate side)
 
 ```bash
 python experiments/simple_reranker.py --dataset <ds> --seeds 10 --device cuda

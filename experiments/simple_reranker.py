@@ -24,17 +24,16 @@ TAU_EB_GRID = [0.0, 1.0, 5.0, 20.0, 100.0]
 METRICS = ('hr@10', 'ndcg@10', 'hr@20', 'ndcg@20')
 
 # name -> (columns of the 4-col single-window F, does the demand column participate, gate tuned)
-# column indices: 0 log_static, 1 log_c, 2 staleness, 3 age
+# column indices: 0 log_static, 1 log_c, 2 age   (staleness dropped, see Table 6)
 ARMS = [
-    ('+logn',       [0],          False, False),
-    ('+stale',      [2],          False, False),
-    ('+age',        [3],          False, False),
-    ('+logc',       [1],          True,  False),
-    ('+gc',         [1],          True,  True),
-    ('+logn+stale', [0, 2],       False, False),
-    ('full',        [0, 1, 2, 3], True,  True),
+    ('+logn',       [0],       False, False),
+    ('+age',        [2],       False, False),
+    ('+logc',       [1],       True,  False),
+    ('+gc',         [1],       True,  True),
+    ('+logn+age',   [0, 2],    False, False),
+    ('+gc+age',     [1, 2],    True,  True),
+    ('full',        [0, 1, 2], True,  True),
 ]
-
 
 def build_item_times(I, Tt, ni):
     d = {}
@@ -49,6 +48,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dataset', default='30m', choices=list(FOLDER))
     ap.add_argument('--seeds', type=int, default=10)
+
+    ap.add_argument('--seed_start', type=int, default=42,
+
+                    help='first seed; use 47 to extend an existing 42-46 run to ten seeds')
     ap.add_argument('--epochs', type=int, default=150)
     ap.add_argument('--device', default='cuda')
     ap.add_argument('--warmup', type=int, default=20)
@@ -78,7 +81,7 @@ def main():
 
     acc = defaultdict(lambda: defaultdict(list))
     picked = defaultdict(list)
-    for s in range(42, 42 + a.seeds):
+    for s in range(a.seed_start, a.seed_start + a.seeds):
         m, di, ar = train_tuned_sasrec(a.dataset, folder, s, dev, dpath, a.epochs,
                                        'steer', tmode='', warmup=a.warmup)
         ni = di['num_items']

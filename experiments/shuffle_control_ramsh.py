@@ -46,6 +46,10 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--dataset', default='health', choices=list(FOLDER))
     ap.add_argument('--seeds', type=int, default=3)
+
+    ap.add_argument('--seed_start', type=int, default=42,
+
+                    help='first seed; use 47 to extend an existing 42-46 run to ten seeds')
     ap.add_argument('--epochs', type=int, default=150)
     ap.add_argument('--backbone', default='steer', choices=['steer', 'sasrec'])
     ap.add_argument('--device', default='cuda')
@@ -74,7 +78,7 @@ def main():
     print("=" * 92, flush=True)
 
     acc = defaultdict(list)
-    for s in range(42, 42 + a.seeds):
+    for s in range(a.seed_start, a.seed_start + a.seeds):
         # features: real, and shuffled with a per-seed permutation
         it_shuf = build_item_times(I, shuffled_times(Tt, test_cut, s), ni_all)
         F = {}
@@ -109,7 +113,7 @@ def main():
                                     di['user_train'], ut, ni, spt)['ndcg']
         acc['scoreonly'].append(nd_z)
 
-        names = ['score', 'log_static'] + [f'c{int(x)}d' for x in MULTI] + ['stale', 'age']
+        names = ['score', 'log_static'] + [f'c{int(x)}d' for x in MULTI] + ['age']
         row = [f"  seed{s}: backbone {base:.5f}"]
         clf_real = None
         for tag in ('real', 'shuf'):
@@ -171,7 +175,7 @@ def main():
         d = 1e3 * (np.asarray(acc[tag]) - np.asarray(acc['base']))
         mu, hw = ci95(d)
         print(f"    {label:<20}{mu:+.3f}  95% CI [{mu - hw:+.3f}, {mu + hw:+.3f}]")
-    names = ['score', 'log_static'] + [f'c{int(x)}d' for x in MULTI] + ['stale', 'age']
+    names = ['score', 'log_static'] + [f'c{int(x)}d' for x in MULTI] + ['age']
     wr, wsf = np.mean(acc['w_real'], axis=0), np.mean(acc['w_shuf'], axis=0)
     print("  mean combiner weights (real -> shuffled):")
     for k, n in enumerate(names):

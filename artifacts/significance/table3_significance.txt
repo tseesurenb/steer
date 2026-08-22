@@ -1,0 +1,26 @@
+Table 3 -- pairwise significance of STEER against the strongest baseline
+==============================================================================
+Strongest baseline = highest test mean for that dataset and metric.
+Seed-matched comparisons use a two-tailed paired t-test; DiffRec's five seeds
+use Welch's unequal-variance t-test. No multiple-comparison correction.
+STEER uses three lifecycle features (staleness dropped, see Table 6). 10 seeds.
+
+dataset  metric   baseline      test        STEER     base   delta        p  sig
+ML-1M    HR@10    DiffRec       welch      0.2994   0.2658   12.6%   0.0255  *
+ML-1M    NDCG@10  DiffRec       welch      0.0894   0.0780   14.5%   0.0009  *
+ML-1M    HR@20    SASRec        paired     0.3714   0.3547    4.7%   0.0176  *
+ML-1M    NDCG@20  DiffRec       welch      0.0905   0.0819   10.5%   0.0064  *
+30Music  HR@10    Caser         paired     0.3686   0.3120   18.1%   0.0000  *
+30Music  NDCG@10  Caser         paired     0.0725   0.0610   18.8%   0.0000  *
+30Music  HR@20    RoTE          paired     0.4887   0.4439   10.1%   0.0000  *
+30Music  NDCG@20  DiffRec       welch      0.0683   0.0597   14.5%   0.0000  *
+Beauty   HR@10    RoTE          paired     0.0140   0.0140   -0.5%   0.8110  
+Beauty   NDCG@10  RoTE          paired     0.0042   0.0043   -2.3%   0.1490  
+Beauty   HR@20    RoTE          paired     0.0244   0.0238    2.7%   0.1893  
+Beauty   NDCG@20  RoTE          paired     0.0053   0.0053    0.3%   0.8903  
+Health   HR@10    RoTE          paired     0.0224   0.0201   11.1%   0.0004  *
+Health   NDCG@10  RoTE          paired     0.0052   0.0046   12.6%   0.0000  *
+Health   HR@20    RoTE          paired     0.0332   0.0291   14.0%   0.0000  *
+Health   NDCG@20  RoTE          paired     0.0065   0.0056   17.5%   0.0000  *
+
+generated 2026-08-22 from runs/final5_3feat + runs/final_3feat_s47
