@@ -21,7 +21,7 @@ t0, t1 = T.min(), T.max()
 tau = t0 + 0.90 * (t1 - t0)
 
 ni = I.max() + 1
-n_life = np.bincount(I, minlength=ni).astype(float)            # lifetime adoptions (train log)
+n_life = np.bincount(I, minlength=ni).astype(float)            # whole log; used only to pick the three items
 pre = T < tau
 dt = (tau - T[pre]) / DAY
 c_tau = np.zeros(ni)
@@ -29,6 +29,8 @@ np.add.at(c_tau, I[pre], np.exp(-dt / 7.0))                    # decayed demand,
 
 r_life = (-n_life).argsort().argsort() + 1                     # rank 1 = most popular / most in demand
 r_dem = (-c_tau).argsort().argsort() + 1
+# Lifetime rank AS SEEN AT tau (pre-tau adoptions only) for the labels; item selection above is unchanged.
+r_life_tau = (-np.bincount(I[T < tau], minlength=ni).astype(float)).argsort().argsort() + 1
 active = n_life >= 200
 
 # archetypes
@@ -58,16 +60,17 @@ for j, color, name in series:
     hs = np.convolve(h, k, mode='same')
     ax.plot(centers_d, hs, color=color, lw=2.3, solid_capstyle='round')
     tcol = {'faded hit': '#5A646B', 'steady': BLUE, 'rising': '#8F5B15'}[name]
-    pos = {'faded hit': (8, 47), 'steady': (118, 76), 'rising': (206, 62)}[name]
+    pos = {'faded hit': (8, 52), 'steady': (118, 76), 'rising': (206, 62)}[name]
     ax.annotate(name, pos, fontsize=10.4, color=tcol, ha='left', va='top', fontweight='bold')
-    ax.annotate(f"lifetime rank #{r_life[j]}\ncurrent rank #{r_dem[j]}",
+    ax.annotate(f"lifetime rank #{r_life_tau[j]}\ncurrent rank #{r_dem[j]}",
                 (pos[0], pos[1] - 6), fontsize=9.3, color=tcol, ha='left', va='top',
                 linespacing=1.3)
 
 ax.set_xlim(0, (t1 - t0) / DAY)
 ax.set_ylim(0, 84)
-ax.annotate('prediction time τ', (tau_d - 16, 83.5), fontsize=10.8, color=INK,
-            ha='right', va='top')
+ax.set_xticks([0, 100, 200, tau_d])
+ax.set_xticklabels(['0', '100', '200', r'$\tau$'])
+ax.get_xticklabels()[-1].set_color(INK)
 ax.set_xlabel('Elapsed time (days)', fontsize=12)
 ax.set_ylabel('Adoptions per week', fontsize=12)
 ax.tick_params(labelsize=10)
