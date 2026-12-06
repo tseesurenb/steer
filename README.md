@@ -1,8 +1,8 @@
 # STEER: Two-Clock Sequential Recommendation
 
 Code and artifacts for the WSDM 2027 paper
-[STEER: Two-Clock Temporal Modeling for Sequential Recommendation](https://doi.org/10.1145/3862322.3863766)
-(Findings). STEER combines a causal Transformer over
+[STEER: Two-Clock Temporal Modeling for Sequential Recommendation](https://doi.org/10.1145/3862322.3863766).
+STEER combines a causal Transformer over
 the user's ordered history (the user clock) with a serving-time re-ranker built from each
 candidate item's own demand history (the item clock). This repository reproduces every
 table and figure in the paper.
