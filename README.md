@@ -1,6 +1,8 @@
 # STEER: Two-Clock Sequential Recommendation
 
-Code and artifacts for the WSDM 2027 submission. STEER combines a causal Transformer over
+Code and artifacts for the WSDM 2027 paper
+[STEER: Two-Clock Temporal Modeling for Sequential Recommendation](https://doi.org/10.1145/3862322.3863766)
+(Findings). STEER combines a causal Transformer over
 the user's ordered history (the user clock) with a serving-time re-ranker built from each
 candidate item's own demand history (the item clock). This repository reproduces every
 table and figure in the paper.
@@ -224,3 +226,20 @@ configuration and the checkpoint. Test is touched once.
 - Weights and Biases logging is opt-in (`--wandb`) and reads credentials only from your
   own environment.
 - Scripts manage `sys.path` themselves. Run everything from the repository root.
+
+## Citation
+
+If you use this code, please cite:
+
+```bibtex
+@inproceedings{batsuuri2027steer,
+  title     = {{STEER}: Two-Clock Temporal Modeling for Sequential Recommendation},
+  author    = {Batsuuri, Tseesuren and Xue, Shan and Beheshti, Amin and Wu, Jia},
+  booktitle = {Proceedings of the Twentieth ACM International Conference on Web Search and Data Mining (WSDM '27)},
+  year      = {2027},
+  address   = {Hong Kong, China},
+  publisher = {ACM},
+  doi       = {10.1145/3862322.3863766},
+  isbn      = {979-8-4007-3117-4}
+}
+```
